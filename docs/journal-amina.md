@@ -48,3 +48,11 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
   l'écrire dans app.ini). Diagnostic via journalctl, puis secret généré par Ansible
   comme les autres, sans affaiblir les permissions.
 - Preuve du test Molecule : docs/preuves/molecule-gitea.log
+
+## 2026-11-21 : VM gitea-01 créée automatiquement et Gitea déployé
+- Image cloud officielle Ubuntu 24.04 + seed cloud-init (make-seed.sh) : hostname,
+  IP fixe 192.168.60.11, utilisateur sans mot de passe, accès par clé SSH dédiée à Ansible
+- Script Windows 03-create-cloud-vm.ps1 : copie de l'image, disque 20 Go, seed, démarrage headless
+- Aucune saisie manuelle : Ansible joint la VM dès son premier démarrage
+- Playbook playbooks/gitea.yml : 1er lancement changed=12, 2e lancement changed=0
+- Gitea accessible sur http://192.168.60.11:3000
