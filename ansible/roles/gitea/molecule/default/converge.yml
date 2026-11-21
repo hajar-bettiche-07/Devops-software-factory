@@ -1,0 +1,8 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  tasks:
+    - name: Appliquer le role gitea
+      ansible.builtin.include_role:
+        name: gitea

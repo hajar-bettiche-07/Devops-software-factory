@@ -1,0 +1,10 @@
+# Outils du poste de controle Ansible (site A)
+# Installation : python3 -m venv ~/venv-ansible
+#                source ~/venv-ansible/bin/activate
+#                pip install -r ansible/requirements.txt
+ansible==14.6.0
+ansible-core==2.21.6
+ansible-lint==26.11.0
+molecule==26.11.0
+molecule-plugins[docker]==26.11.0
+docker==7.2.0

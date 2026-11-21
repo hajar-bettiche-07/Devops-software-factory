@@ -1,0 +1,58 @@
+# Journal d'avancement d'Amina
+Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, Traefik, Flux, Flagger
+
+## 2026-11-21 : Mise en place de l'environnement
+- Installation et configuration de Git (identité : Amina El Korty)
+- Clonage du dépôt partagé Devops-software-factory
+- Création de la branche de travail `feature/ansible-gitea`
+- Ajout du `.gitignore` : protège les secrets (Ansible Vault, clés, .env),
+  l'état Terraform et les gros fichiers (ISO, disques de VM)
+
+  ## 2026-11-21 : Réseau du site A
+- Vérification : virtualisation AMD-V activée, 32 Go RAM, Ryzen 7 4800H (8 cœurs)
+- Téléchargement d'Ubuntu Server 24.04.4 LTS
+- Création du réseau privé hôte VirtualBox 192.168.60.0/24 sans DHCP
+  (site B Proxmox = 192.168.56.0/24, plages différentes pour Tailscale)
+- Script : site-a/virtualbox/01-create-network.ps1
+
+| Machine | IP |
+|---|---|
+| PC Windows | 192.168.60.1 |
+| ansible-control | 192.168.60.10 |
+| gitea | 192.168.60.11 |
+| nexus | 192.168.60.12 |
+| elasticsearch | 192.168.60.13 |
+
+
+
+## 2026-11-21 : VM ansible-control
+- Script réutilisable site-a/virtualbox/02-create-vm.ps1 (paramètres : nom, RAM, CPU, disque)
+- VM ansible-control : Ubuntu Server 24.04.4 LTS, 4 Go RAM, 2 CPU, 25 Go
+- Réseau : enp0s3 NAT (Internet) + enp0s8 IP fixe 192.168.60.10/24 (netplan)
+- Problème rencontré : clavier AZERTY dans la console VirtualBox (chiffres non saisis)
+  → contourné en administrant la VM en SSH depuis le terminal Windows
+- OpenSSH installé et activé (nécessaire pour Ansible)
+- Mises à jour de sécurité appliquées
+- Tests : ping et SSH depuis Windows vers 192.168.60.10 OK, accès Internet OK
+## 2026-11-21 : Rôle Ansible Gitea, testé avec Molecule
+- Projet Ansible : ansible.cfg, inventaire du site A (groupes control, gitea, nexus,
+  elasticsearch), group_vars, versions figées dans ansible/requirements.txt
+- Rôle gitea : binaire officiel 1.26.1 vérifié par SHA256, utilisateur système `git`
+  non-root, SQLite, templates app.ini et systemd, handler de redémarrage, healthcheck
+- Sécurité : secrets générés sur le serveur (jamais dans Git), app.ini en lecture seule
+  pour Gitea
+- Molecule (conteneur Ubuntu 24.04 avec systemd) : converge OK, idempotence OK
+  (changed=0 au 2e passage), verify OK (service actif, API 1.26.1, permissions)
+- ansible-lint : profil production
+- Problème résolu : Gitea plantait au démarrage (JWT_SECRET manquant, il voulait
+  l'écrire dans app.ini). Diagnostic via journalctl, puis secret généré par Ansible
+  comme les autres, sans affaiblir les permissions.
+- Preuve du test Molecule : docs/preuves/molecule-gitea.log
+
+## 2026-11-21 : VM gitea-01 créée automatiquement et Gitea déployé
+- Image cloud officielle Ubuntu 24.04 + seed cloud-init (make-seed.sh) : hostname,
+  IP fixe 192.168.60.11, utilisateur sans mot de passe, accès par clé SSH dédiée à Ansible
+- Script Windows 03-create-cloud-vm.ps1 : copie de l'image, disque 20 Go, seed, démarrage headless
+- Aucune saisie manuelle : Ansible joint la VM dès son premier démarrage
+- Playbook playbooks/gitea.yml : 1er lancement changed=12, 2e lancement changed=0
+- Gitea accessible sur http://192.168.60.11:3000

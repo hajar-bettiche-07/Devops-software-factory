@@ -1,0 +1,11 @@
+# Configuration reseau de la VM ansible-control (site A)
+# Emplacement dans la VM : /etc/netplan/50-cloud-init.yaml
+# enp0s3 = NAT VirtualBox (Internet), enp0s8 = reseau prive du site A
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: true
+    enp0s8:
+      addresses:
+        - "192.168.60.10/24"

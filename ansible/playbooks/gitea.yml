@@ -1,0 +1,6 @@
+---
+- name: Installer Gitea sur les serveurs du groupe gitea
+  hosts: gitea
+  become: true
+  roles:
+    - gitea

@@ -1,4 +1,15 @@
-# Terraform
+cd ~/Devops-software-factory
+cat > .gitignore << 'EOF'
+# ===== Ansible / Molecule / Python =====
+*.retry
+.vault_pass
+vault_password*
+.molecule/
+.cache/
+__pycache__/
+.venv/
+
+# ===== Terraform (tous les dossiers) =====
 **/.terraform/
 **/*.tfstate
 **/*.tfstate.*
@@ -12,8 +23,15 @@
 **/*_override.tf
 **/*_override.tf.json
 
-# Secrets
+# ===== Secrets (ne JAMAIS publier) =====
+secrets/
 .env
 .env.*
 *.pem
 *.key
+
+# ===== Gros fichiers =====
+*.iso
+*.vdi
+*.ova
+EOF

@@ -1,0 +1,35 @@
+---
+# =====================================================
+# Variables par defaut du role Gitea
+# Modifiables dans l'inventaire (group_vars/gitea.yml)
+# =====================================================
+
+# Version a installer (liste : https://dl.gitea.com/gitea/)
+gitea_version: "1.26.1"
+gitea_arch: "linux-amd64"
+gitea_download_url: "https://dl.gitea.com/gitea/{{ gitea_version }}/gitea-{{ gitea_version }}-{{ gitea_arch }}"
+
+# Utilisateur systeme dedie (Gitea ne tourne jamais en root)
+gitea_user: git
+gitea_group: git
+gitea_home: /var/lib/gitea
+
+# Emplacements des fichiers
+gitea_bin: /usr/local/bin/gitea
+gitea_config_dir: /etc/gitea
+gitea_data_dir: "{{ gitea_home }}/data"
+gitea_repo_dir: "{{ gitea_home }}/repositories"
+gitea_log_dir: "{{ gitea_home }}/log"
+
+# Reseau
+gitea_http_port: 3000
+gitea_domain: "{{ ansible_host | default('localhost') }}"
+gitea_root_url: "http://{{ gitea_domain }}:{{ gitea_http_port }}/"
+
+# Base de donnees : SQLite (un seul fichier, simple a sauvegarder avec restic)
+gitea_db_type: sqlite3
+gitea_db_path: "{{ gitea_data_dir }}/gitea.db"
+
+# Comportement
+gitea_app_name: "Usine logicielle - Gitea"
+gitea_disable_registration: true
