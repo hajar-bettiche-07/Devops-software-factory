@@ -34,3 +34,16 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - OpenSSH installé et activé (nécessaire pour Ansible)
 - Mises à jour de sécurité appliquées
 - Tests : ping et SSH depuis Windows vers 192.168.60.10 OK, accès Internet OK
+## 2026-11-21 : Rôle Ansible Gitea, testé avec Molecule
+- Projet Ansible : ansible.cfg, inventaire du site A (groupes control, gitea, nexus,
+  elasticsearch), group_vars, versions figées dans ansible/requirements.txt
+- Rôle gitea : binaire officiel 1.26.1 vérifié par SHA256, utilisateur système `git`
+  non-root, SQLite, templates app.ini et systemd, handler de redémarrage, healthcheck
+- Sécurité : secrets générés sur le serveur (jamais dans Git), app.ini en lecture seule
+  pour Gitea
+- Molecule (conteneur Ubuntu 24.04 avec systemd) : converge OK, idempotence OK
+  (changed=0 au 2e passage), verify OK (service actif, API 1.26.1, permissions)
+- ansible-lint : profil production
+- Problème résolu : Gitea plantait au démarrage (JWT_SECRET manquant, il voulait
+  l'écrire dans app.ini). Diagnostic via journalctl, puis secret généré par Ansible
+  comme les autres, sans affaiblir les permissions.
