@@ -1,0 +1,24 @@
+# Ansible
+*.retry
+.vault_pass
+vault_password*
+# Molecule
+.molecule/
+.cache/
+# Python
+__pycache__/
+.venv/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+# Secrets (ne JAMAIS publier)
+*.key
+*.pem
+.env
+secrets/
+# Gros fichiers
+*.iso
+*.vdi
+*.ova
