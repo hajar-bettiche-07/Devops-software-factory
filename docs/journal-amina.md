@@ -47,3 +47,4 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Problème résolu : Gitea plantait au démarrage (JWT_SECRET manquant, il voulait
   l'écrire dans app.ini). Diagnostic via journalctl, puis secret généré par Ansible
   comme les autres, sans affaiblir les permissions.
+- Preuve du test Molecule : docs/preuves/molecule-gitea.log
