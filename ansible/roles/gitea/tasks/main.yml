@@ -1,3 +1,120 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# tasks file for roles/gitea
+# =====================================================
+# Role Gitea : installation du binaire officiel,
+# configuration et service systemd
+# =====================================================
+
+- name: Installer les paquets requis
+  ansible.builtin.apt:
+    name:
+      - git
+      - sqlite3
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Creer le groupe systeme de Gitea
+  ansible.builtin.group:
+    name: "{{ gitea_group }}"
+    system: true
+
+- name: Creer l'utilisateur systeme de Gitea
+  ansible.builtin.user:
+    name: "{{ gitea_user }}"
+    group: "{{ gitea_group }}"
+    home: "{{ gitea_home }}"
+    shell: /bin/bash
+    system: true
+    create_home: true
+    comment: "Gitea"
+
+- name: Creer les dossiers de donnees
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ gitea_user }}"
+    group: "{{ gitea_group }}"
+    mode: "0750"
+  loop:
+    - "{{ gitea_home }}"
+    - "{{ gitea_home }}/custom"
+    - "{{ gitea_data_dir }}"
+    - "{{ gitea_repo_dir }}"
+    - "{{ gitea_log_dir }}"
+
+- name: Creer le dossier de configuration
+  ansible.builtin.file:
+    path: "{{ gitea_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ gitea_group }}"
+    mode: "0750"
+
+- name: Telecharger le binaire Gitea (verifie par somme SHA256)
+  ansible.builtin.get_url:
+    url: "{{ gitea_download_url }}"
+    dest: "{{ gitea_bin }}"
+    checksum: "sha256:{{ gitea_download_url }}.sha256"
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Redemarrer gitea
+
+- name: Generer les secrets de Gitea (une seule fois)
+  ansible.builtin.shell: >-
+    umask 027 &&
+    {{ gitea_bin }} generate secret {{ item | upper }}
+    > {{ gitea_config_dir }}/{{ item }}
+  args:
+    creates: "{{ gitea_config_dir }}/{{ item }}"
+  loop:
+    - secret_key
+    - internal_token
+  notify: Redemarrer gitea
+
+- name: Proteger les fichiers de secrets
+  ansible.builtin.file:
+    path: "{{ gitea_config_dir }}/{{ item }}"
+    owner: root
+    group: "{{ gitea_group }}"
+    mode: "0640"
+  loop:
+    - secret_key
+    - internal_token
+
+- name: Deployer la configuration app.ini
+  ansible.builtin.template:
+    src: app.ini.j2
+    dest: "{{ gitea_config_dir }}/app.ini"
+    owner: root
+    group: "{{ gitea_group }}"
+    mode: "0640"
+  notify: Redemarrer gitea
+
+- name: Deployer le service systemd
+  ansible.builtin.template:
+    src: gitea.service.j2
+    dest: /etc/systemd/system/gitea.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redemarrer gitea
+
+- name: Appliquer les redemarrages en attente
+  ansible.builtin.meta: flush_handlers
+
+- name: Demarrer Gitea et l'activer au demarrage
+  ansible.builtin.systemd_service:
+    name: gitea
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Attendre que Gitea reponde (healthcheck)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ gitea_http_port }}/api/healthz"
+    status_code: 200
+  register: gitea_health
+  until: gitea_health.status == 200
+  retries: 12
+  delay: 5
