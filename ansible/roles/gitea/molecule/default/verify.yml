@@ -1,0 +1,50 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Recuperer l'etat des services
+      ansible.builtin.service_facts:
+
+    - name: Le service gitea est actif et active au demarrage
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['gitea.service'].state == "running"
+          - ansible_facts.services['gitea.service'].status == "enabled"
+        success_msg: "gitea.service : running + enabled"
+
+    - name: Interroger l'API de Gitea
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3000/api/v1/version
+        return_content: true
+      register: gitea_api
+
+    - name: La version installee est la bonne
+      ansible.builtin.assert:
+        that:
+          - gitea_api.json.version == "1.26.1"
+        fail_msg: "Version inattendue : {{ gitea_api.json.version }}"
+        success_msg: "Gitea {{ gitea_api.json.version }} repond correctement"
+
+    - name: Lire les proprietes du dossier de donnees
+      ansible.builtin.stat:
+        path: /var/lib/gitea/data
+      register: gitea_data
+
+    - name: Les donnees appartiennent a l'utilisateur git (non-root)
+      ansible.builtin.assert:
+        that:
+          - gitea_data.stat.pw_name == "git"
+          - gitea_data.stat.mode == "0750"
+
+    - name: Lire les proprietes du fichier de secret
+      ansible.builtin.stat:
+        path: /etc/gitea/secret_key
+      register: gitea_secret
+
+    - name: Le secret existe et n'est pas lisible par tout le monde
+      ansible.builtin.assert:
+        that:
+          - gitea_secret.stat.exists
+          - gitea_secret.stat.mode == "0640"

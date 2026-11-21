@@ -70,6 +70,8 @@
   loop:
     - secret_key
     - internal_token
+    - jwt_secret
+    - lfs_jwt_secret
   notify: Redemarrer gitea
 
 - name: Proteger les fichiers de secrets
@@ -81,6 +83,8 @@
   loop:
     - secret_key
     - internal_token
+    - jwt_secret
+    - lfs_jwt_secret
 
 - name: Deployer la configuration app.ini
   ansible.builtin.template:

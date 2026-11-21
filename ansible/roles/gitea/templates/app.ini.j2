@@ -12,6 +12,7 @@ DOMAIN = {{ gitea_domain }}
 ROOT_URL = {{ gitea_root_url }}
 DISABLE_SSH = true
 LFS_START_SERVER = false
+LFS_JWT_SECRET_URI = file:{{ gitea_config_dir }}/lfs_jwt_secret
 APP_DATA_PATH = {{ gitea_data_dir }}
 
 [database]
@@ -28,6 +29,7 @@ INTERNAL_TOKEN_URI = file:{{ gitea_config_dir }}/internal_token
 
 [oauth2]
 ENABLED = false
+JWT_SECRET_URI = file:{{ gitea_config_dir }}/jwt_secret
 
 [service]
 DISABLE_REGISTRATION = {{ gitea_disable_registration | lower }}

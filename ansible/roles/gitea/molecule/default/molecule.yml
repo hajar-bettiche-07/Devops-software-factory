@@ -1,0 +1,24 @@
+---
+# Scenario de test : un conteneur Ubuntu 24.04 avec systemd
+driver:
+  name: docker
+platforms:
+  - name: gitea-test
+    image: geerlingguy/docker-ubuntu2404-ansible:latest
+    pre_build_image: true
+    # systemd doit tourner dans le conteneur (Gitea est un service systemd)
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /tmp
+    command: ""
+provisioner:
+  name: ansible
+  env:
+    # Dossier qui contient nos roles (ansible/roles)
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+verifier:
+  name: ansible
