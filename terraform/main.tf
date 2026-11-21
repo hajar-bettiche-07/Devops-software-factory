@@ -8,7 +8,7 @@ terraform {
 }
 
 provider "proxmox" {
-  endpoint  = "https://172.22.224.1:8006/"
+  endpoint = var.proxmox_endpoint
   api_token = var.proxmox_api_token
   insecure  = true
 }
@@ -24,4 +24,9 @@ data "proxmox_virtual_environment_nodes" "available" {}
 output "proxmox_nodes" {
   description = "Liste des noeuds Proxmox disponibles"
   value       = data.proxmox_virtual_environment_nodes.available
+}
+
+variable "proxmox_endpoint" {
+  description = "Adresse de l'API Proxmox"
+  type        = string
 }
