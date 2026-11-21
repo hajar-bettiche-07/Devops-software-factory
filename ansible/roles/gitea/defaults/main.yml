@@ -33,4 +33,3 @@ gitea_db_path: "{{ gitea_data_dir }}/gitea.db"
 # Comportement
 gitea_app_name: "Usine logicielle - Gitea"
 gitea_disable_registration: true
->>
