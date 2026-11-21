@@ -1,24 +1,37 @@
-# Ansible
+cd ~/Devops-software-factory
+cat > .gitignore << 'EOF'
+# ===== Ansible / Molecule / Python =====
 *.retry
 .vault_pass
 vault_password*
-# Molecule
 .molecule/
 .cache/
-# Python
 __pycache__/
 .venv/
-# Terraform
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-# Secrets (ne JAMAIS publier)
-*.key
-*.pem
-.env
+
+# ===== Terraform (tous les dossiers) =====
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/crash.log
+**/crash.*.log
+**/*.tfplan
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
+
+# ===== Secrets (ne JAMAIS publier) =====
 secrets/
-# Gros fichiers
+.env
+.env.*
+*.pem
+*.key
+
+# ===== Gros fichiers =====
 *.iso
 *.vdi
 *.ova
+EOF
