@@ -1,0 +1,3 @@
+# Variables communes a tous les serveurs du site A
+# Python du systeme Ubuntu (evite la detection automatique)
+ansible_python_interpreter: /usr/bin/python3
