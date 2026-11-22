@@ -1,0 +1,12 @@
+---
+# Prepare : adapte le conteneur de test (et seulement lui) avant le role
+- name: Prepare
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Creer le dossier des pages de manuel (absent de l'image Docker minimale)
+      ansible.builtin.file:
+        path: /usr/share/man/man1
+        state: directory
+        mode: "0755"

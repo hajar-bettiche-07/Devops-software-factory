@@ -1,0 +1,55 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Recuperer l'etat des services
+      ansible.builtin.service_facts:
+
+    - name: Le service elasticsearch est actif et active au demarrage
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['elasticsearch.service'].state == "running"
+          - ansible_facts.services['elasticsearch.service'].status == "enabled"
+        success_msg: "elasticsearch.service : running + enabled"
+
+    - name: Interroger Elasticsearch
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9200/
+        return_content: true
+      register: elasticsearch_info
+
+    - name: La version installee est la bonne
+      ansible.builtin.assert:
+        that:
+          - elasticsearch_info.json.version.number == "9.4.3"
+          - elasticsearch_info.json.cluster_name == "usine-logicielle"
+        success_msg: "Elasticsearch {{ elasticsearch_info.json.version.number }} (cluster usine-logicielle)"
+
+    - name: Le parametre noyau vm.max_map_count est applique
+      ansible.builtin.command: sysctl -n vm.max_map_count
+      register: elasticsearch_map_count
+      changed_when: false
+      failed_when: elasticsearch_map_count.stdout | int < 262144
+
+    - name: Indexer un document de test
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9200/molecule-test/_doc?refresh=true"
+        method: POST
+        body_format: json
+        body:
+          message: "usine logicielle - test Molecule"
+        status_code: [200, 201]
+
+    - name: Rechercher le document indexe
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9200/molecule-test/_count"
+        return_content: true
+      register: elasticsearch_count
+
+    - name: Le document est bien retrouve (indexation + recherche OK)
+      ansible.builtin.assert:
+        that:
+          - elasticsearch_count.json.count >= 1
+        success_msg: "Indexation et recherche OK ({{ elasticsearch_count.json.count }} document)"

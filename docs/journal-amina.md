@@ -67,3 +67,14 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Problème résolu : l'installation de Java échouait dans l'image Docker minimale
   (/usr/share/man absent). Corrigé dans molecule/default/prepare.yml, sans toucher au rôle.
 - Preuve : docs/preuves/molecule-nexus.log
+
+## 2026-11-22 : Rôle Ansible Elasticsearch, testé avec Molecule
+- PR #2 (rôle Nexus) fusionnée dans main
+- Rôle elasticsearch : Elasticsearch 9.4.3 depuis le dépôt APT officiel d'Elastic
+  (signature GPG, deb822), version figée, vm.max_map_count=262144 (sysctl),
+  nœud unique, mémoire JVM en variable, healthcheck sur l'état du cluster
+- ansible-lint (profil production) : variables préfixées par le nom du rôle (elasticsearch_)
+- Molecule : prepare, converge (changed=8), idempotence (changed=0), verify OK, avec un
+  test fonctionnel : indexation d'un document puis recherche
+- Limite connue : sécurité X-Pack désactivée (réseau privé), prévue en semaine 3 avec SOPS
+- Preuve : docs/preuves/molecule-elasticsearch.log
