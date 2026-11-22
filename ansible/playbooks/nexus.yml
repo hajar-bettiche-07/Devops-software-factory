@@ -1,0 +1,6 @@
+---
+- name: Installer Nexus sur les serveurs du groupe nexus
+  hosts: nexus
+  become: true
+  roles:
+    - nexus

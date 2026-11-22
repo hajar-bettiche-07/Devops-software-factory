@@ -1,0 +1,149 @@
+
+PLAY [Installer Gitea sur les serveurs du groupe gitea] ************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [gitea-01]
+
+TASK [gitea : Installer les paquets requis] ************************************
+ok: [gitea-01]
+
+TASK [gitea : Creer le groupe systeme de Gitea] ********************************
+ok: [gitea-01]
+
+TASK [gitea : Creer l'utilisateur systeme de Gitea] ****************************
+ok: [gitea-01]
+
+TASK [gitea : Creer les dossiers de donnees] ***********************************
+ok: [gitea-01] => (item=/var/lib/gitea)
+ok: [gitea-01] => (item=/var/lib/gitea/custom)
+ok: [gitea-01] => (item=/var/lib/gitea/data)
+ok: [gitea-01] => (item=/var/lib/gitea/repositories)
+ok: [gitea-01] => (item=/var/lib/gitea/log)
+
+TASK [gitea : Creer le dossier de configuration] *******************************
+ok: [gitea-01]
+
+TASK [gitea : Telecharger le binaire Gitea (verifie par somme SHA256)] *********
+ok: [gitea-01]
+
+TASK [gitea : Generer les secrets de Gitea (une seule fois)] *******************
+ok: [gitea-01] => (item=secret_key)
+ok: [gitea-01] => (item=internal_token)
+ok: [gitea-01] => (item=jwt_secret)
+ok: [gitea-01] => (item=lfs_jwt_secret)
+
+TASK [gitea : Proteger les fichiers de secrets] ********************************
+ok: [gitea-01] => (item=secret_key)
+ok: [gitea-01] => (item=internal_token)
+ok: [gitea-01] => (item=jwt_secret)
+ok: [gitea-01] => (item=lfs_jwt_secret)
+
+TASK [gitea : Deployer la configuration app.ini] *******************************
+ok: [gitea-01]
+
+TASK [gitea : Deployer le service systemd] *************************************
+ok: [gitea-01]
+
+TASK [gitea : Appliquer les redemarrages en attente] ***************************
+
+TASK [gitea : Demarrer Gitea et l'activer au demarrage] ************************
+ok: [gitea-01]
+
+TASK [gitea : Attendre que Gitea reponde (healthcheck)] ************************
+ok: [gitea-01]
+
+PLAY [Installer Nexus sur les serveurs du groupe nexus] ************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [nexus-01]
+
+TASK [nexus : Installer Java 21 (JRE sans interface graphique)] ****************
+ok: [nexus-01]
+
+TASK [nexus : Creer le groupe systeme de Nexus] ********************************
+ok: [nexus-01]
+
+TASK [nexus : Creer l'utilisateur systeme de Nexus] ****************************
+ok: [nexus-01]
+
+TASK [nexus : Creer le dossier d'installation] *********************************
+ok: [nexus-01]
+
+TASK [nexus : Telecharger l'archive Nexus (verifiee par SHA256, reessais si reseau lent)] ***
+changed: [nexus-01]
+
+TASK [nexus : Extraire Nexus (une seule fois par version)] *********************
+changed: [nexus-01]
+
+TASK [nexus : Lien stable vers la version installee] ***************************
+changed: [nexus-01]
+
+TASK [nexus : Regler la memoire de la JVM] *************************************
+changed: [nexus-01] => (item={'regexp': '^-Xms', 'line': '-Xms1536m'})
+changed: [nexus-01] => (item={'regexp': '^-Xmx', 'line': '-Xmx1536m'})
+changed: [nexus-01] => (item={'regexp': '^-XX:MaxDirectMemorySize', 'line': '-XX:MaxDirectMemorySize=1024m'})
+
+TASK [nexus : Creer le dossier de donnees] *************************************
+changed: [nexus-01]
+
+TASK [nexus : Deployer le service systemd] *************************************
+changed: [nexus-01]
+
+TASK [nexus : Appliquer les redemarrages en attente] ***************************
+
+RUNNING HANDLER [nexus : Redemarrer nexus] *************************************
+changed: [nexus-01]
+
+TASK [nexus : Demarrer Nexus et l'activer au demarrage] ************************
+changed: [nexus-01]
+
+TASK [nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min)] ****
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (35 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (34 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (33 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (32 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (31 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (30 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (29 retries left).
+FAILED - RETRYING: [nexus-01]: nexus : Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min) (28 retries left).
+ok: [nexus-01]
+
+PLAY [Installer Elasticsearch sur les serveurs du groupe elasticsearch] ********
+
+TASK [Gathering Facts] *********************************************************
+ok: [es-01]
+
+TASK [elasticsearch : Installer le prerequis pour gerer les depots APT (deb822)] ***
+ok: [es-01]
+
+TASK [elasticsearch : Ajouter le depot APT officiel d'Elastic (signe par GPG)] ***
+changed: [es-01]
+
+TASK [elasticsearch : Regler le parametre noyau vm.max_map_count (requis par Elasticsearch)] ***
+changed: [es-01]
+
+TASK [elasticsearch : Installer Elasticsearch (version figee, cache APT rafraichi)] ***
+changed: [es-01]
+
+TASK [elasticsearch : Deployer la configuration elasticsearch.yml] *************
+changed: [es-01]
+
+TASK [elasticsearch : Regler la memoire de la JVM] *****************************
+changed: [es-01]
+
+TASK [elasticsearch : Appliquer les redemarrages en attente] *******************
+
+RUNNING HANDLER [elasticsearch : Redemarrer elasticsearch] *********************
+changed: [es-01]
+
+TASK [elasticsearch : Demarrer Elasticsearch et l'activer au demarrage] ********
+changed: [es-01]
+
+TASK [elasticsearch : Attendre que le cluster soit operationnel (green ou yellow)] ***
+ok: [es-01]
+
+PLAY RECAP *********************************************************************
+es-01                      : ok=10   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+gitea-01                   : ok=13   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+nexus-01                   : ok=14   changed=8    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

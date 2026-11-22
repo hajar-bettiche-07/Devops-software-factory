@@ -1,0 +1,10 @@
+---
+# Playbook principal : deploie toute l'usine logicielle du site
+- name: Gitea
+  ansible.builtin.import_playbook: gitea.yml
+
+- name: Nexus
+  ansible.builtin.import_playbook: nexus.yml
+
+- name: Elasticsearch
+  ansible.builtin.import_playbook: elasticsearch.yml
