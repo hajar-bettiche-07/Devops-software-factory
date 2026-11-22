@@ -33,14 +33,19 @@
     group: "{{ nexus_group }}"
     mode: "0755"
 
-- name: Telecharger l'archive Nexus (verifiee par SHA256)
+- name: Telecharger l'archive Nexus (verifiee par SHA256, reessais si reseau lent)
   ansible.builtin.get_url:
     url: "{{ nexus_download_url }}"
     dest: "{{ nexus_install_root }}/nexus-{{ nexus_version }}.tar.gz"
     checksum: "sha256:{{ nexus_download_url }}.sha256"
+    timeout: 120
     owner: "{{ nexus_user }}"
     group: "{{ nexus_group }}"
     mode: "0644"
+  register: nexus_download
+  until: nexus_download is succeeded
+  retries: 3
+  delay: 10
 
 - name: Extraire Nexus (une seule fois par version)
   ansible.builtin.unarchive:

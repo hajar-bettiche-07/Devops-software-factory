@@ -1,0 +1,6 @@
+---
+- name: Installer Elasticsearch sur les serveurs du groupe elasticsearch
+  hosts: elasticsearch
+  become: true
+  roles:
+    - elasticsearch

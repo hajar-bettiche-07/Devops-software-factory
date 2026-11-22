@@ -78,3 +78,15 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
   test fonctionnel : indexation d'un document puis recherche
 - Limite connue : sécurité X-Pack désactivée (réseau privé), prévue en semaine 3 avec SOPS
 - Preuve : docs/preuves/molecule-elasticsearch.log
+
+## 2026-11-22 : Site A complet (Gitea, Nexus, Elasticsearch sur VM)
+- VM nexus-01 (192.168.60.12, 4 Go) et es-01 (192.168.60.13, 4 Go) créées par cloud-init
+- Problème : la 2e copie de l'image cloud échouait (UUID incohérent dans le registre
+  VirtualBox) et le script continuait quand même, en démarrant une VM sans disque.
+  Corrigé : closemedium avant/après la copie, arrêt à la première erreur (PR #4)
+- Problème : délai réseau dépassé au téléchargement de Nexus. Corrigé : timeout de 120 s
+  et 3 réessais automatiques ; la relance a repris là où elle s'était arrêtée (idempotence)
+- Playbook principal playbooks/site.yml : une commande déploie toute l'usine du site A
+- 1er déploiement : failed=0 sur les 3 serveurs ; 2e passage : changed=0 (idempotence)
+- Accès : Gitea :3000, Nexus :8081, Elasticsearch :9200
+- Preuves : docs/preuves/deploiement-site-a*.log
