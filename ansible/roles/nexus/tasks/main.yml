@@ -1,0 +1,109 @@
+---
+# =====================================================
+# Role Nexus : Java, archive officielle, memoire JVM,
+# service systemd et healthcheck
+# =====================================================
+
+- name: Installer Java 21 (JRE sans interface graphique)
+  ansible.builtin.apt:
+    name: openjdk-21-jre-headless
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Creer le groupe systeme de Nexus
+  ansible.builtin.group:
+    name: "{{ nexus_group }}"
+    system: true
+
+- name: Creer l'utilisateur systeme de Nexus
+  ansible.builtin.user:
+    name: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+    home: "{{ nexus_install_root }}"
+    shell: /usr/sbin/nologin
+    system: true
+    create_home: false
+
+- name: Creer le dossier d'installation
+  ansible.builtin.file:
+    path: "{{ nexus_install_root }}"
+    state: directory
+    owner: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+    mode: "0755"
+
+- name: Telecharger l'archive Nexus (verifiee par SHA256)
+  ansible.builtin.get_url:
+    url: "{{ nexus_download_url }}"
+    dest: "{{ nexus_install_root }}/nexus-{{ nexus_version }}.tar.gz"
+    checksum: "sha256:{{ nexus_download_url }}.sha256"
+    owner: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+    mode: "0644"
+
+- name: Extraire Nexus (une seule fois par version)
+  ansible.builtin.unarchive:
+    src: "{{ nexus_install_root }}/nexus-{{ nexus_version }}.tar.gz"
+    dest: "{{ nexus_install_root }}"
+    remote_src: true
+    owner: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+    creates: "{{ nexus_app_dir }}/bin/nexus"
+  notify: Redemarrer nexus
+
+- name: Lien stable vers la version installee
+  ansible.builtin.file:
+    src: "{{ nexus_app_dir }}"
+    dest: "{{ nexus_link }}"
+    state: link
+    owner: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+  notify: Redemarrer nexus
+
+- name: Regler la memoire de la JVM
+  ansible.builtin.lineinfile:
+    path: "{{ nexus_app_dir }}/bin/nexus.vmoptions"
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+  loop:
+    - { regexp: '^-Xms', line: "-Xms{{ nexus_heap }}" }
+    - { regexp: '^-Xmx', line: "-Xmx{{ nexus_heap }}" }
+    - { regexp: '^-XX:MaxDirectMemorySize', line: "-XX:MaxDirectMemorySize={{ nexus_direct_memory }}" }
+  notify: Redemarrer nexus
+
+- name: Creer le dossier de donnees
+  ansible.builtin.file:
+    path: "{{ nexus_data_dir }}"
+    state: directory
+    owner: "{{ nexus_user }}"
+    group: "{{ nexus_group }}"
+    mode: "0750"
+
+- name: Deployer le service systemd
+  ansible.builtin.template:
+    src: nexus.service.j2
+    dest: /etc/systemd/system/nexus.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redemarrer nexus
+
+- name: Appliquer les redemarrages en attente
+  ansible.builtin.meta: flush_handlers
+
+- name: Demarrer Nexus et l'activer au demarrage
+  ansible.builtin.systemd_service:
+    name: nexus
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Attendre que Nexus soit pret (demarrage lent, jusqu'a 6 min)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ nexus_http_port }}/service/rest/v1/status"
+    status_code: 200
+  register: nexus_health
+  until: nexus_health.status == 200
+  retries: 36
+  delay: 10
