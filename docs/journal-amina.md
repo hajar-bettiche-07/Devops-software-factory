@@ -56,3 +56,14 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Aucune saisie manuelle : Ansible joint la VM dès son premier démarrage
 - Playbook playbooks/gitea.yml : 1er lancement changed=12, 2e lancement changed=0
 - Gitea accessible sur http://192.168.60.11:3000
+
+## 2026-11-22 : Rôle Ansible Nexus, testé avec Molecule
+- PR #1 (rôle Gitea + site A) fusionnée dans main, après résolution d'un conflit sur .gitignore
+- Rôle nexus : Nexus Repository CE 3.98.3-01 (archive vérifiée SHA256), Java 21 (apt),
+  utilisateur `nexus` non-root, mémoire JVM en variables, lien symbolique par version
+  (mise à jour et retour arrière), service systemd, healthcheck sur /service/rest/v1/status
+- Molecule : prepare, converge, idempotence, verify OK (service actif, écritures acceptées,
+  admin.password généré, bonne version)
+- Problème résolu : l'installation de Java échouait dans l'image Docker minimale
+  (/usr/share/man absent). Corrigé dans molecule/default/prepare.yml, sans toucher au rôle.
+- Preuve : docs/preuves/molecule-nexus.log
