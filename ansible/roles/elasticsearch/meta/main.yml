@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: elasticsearch
+  namespace: usine
+  author: Amina El Korty
+  description: Installe Elasticsearch depuis le depot APT officiel d'Elastic (noeud unique)
+  license: MIT
+  min_ansible_version: "2.17"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+dependencies: []

@@ -1,0 +1,73 @@
+---
+# =====================================================
+# Role Elasticsearch : depot APT signe, paquet officiel,
+# reglage noyau, configuration, service et healthcheck
+# =====================================================
+
+- name: Installer le prerequis pour gerer les depots APT (deb822)
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ajouter le depot APT officiel d'Elastic (signe par GPG)
+  ansible.builtin.deb822_repository:
+    name: elastic-9.x
+    types: deb
+    uris: "{{ elasticsearch_repo_url }}"
+    suites: stable
+    components: main
+    signed_by: "{{ elasticsearch_gpg_key_url }}"
+    state: present
+
+- name: Regler le parametre noyau vm.max_map_count (requis par Elasticsearch)
+  ansible.posix.sysctl:
+    name: vm.max_map_count
+    value: "262144"
+    state: present
+    sysctl_set: true
+
+- name: Installer Elasticsearch (version figee, cache APT rafraichi)
+  ansible.builtin.apt:
+    name: "elasticsearch={{ elasticsearch_version }}"
+    state: present
+    update_cache: true
+  notify: Redemarrer elasticsearch
+
+- name: Deployer la configuration elasticsearch.yml
+  ansible.builtin.template:
+    src: elasticsearch.yml.j2
+    dest: /etc/elasticsearch/elasticsearch.yml
+    owner: root
+    group: elasticsearch
+    mode: "0660"
+  notify: Redemarrer elasticsearch
+
+- name: Regler la memoire de la JVM
+  ansible.builtin.template:
+    src: heap.options.j2
+    dest: /etc/elasticsearch/jvm.options.d/heap.options
+    owner: root
+    group: elasticsearch
+    mode: "0660"
+  notify: Redemarrer elasticsearch
+
+- name: Appliquer les redemarrages en attente
+  ansible.builtin.meta: flush_handlers
+
+- name: Demarrer Elasticsearch et l'activer au demarrage
+  ansible.builtin.systemd_service:
+    name: elasticsearch
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Attendre que le cluster soit operationnel (green ou yellow)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ elasticsearch_http_port }}/_cluster/health"
+    return_content: true
+  register: elasticsearch_health
+  until: elasticsearch_health.status == 200 and elasticsearch_health.json.status in ['green', 'yellow']
+  retries: 30
+  delay: 10

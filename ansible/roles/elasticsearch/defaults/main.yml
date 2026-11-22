@@ -1,0 +1,28 @@
+---
+# =====================================================
+# Variables par defaut du role Elasticsearch
+# =====================================================
+
+# Version et depot APT officiel d'Elastic
+elasticsearch_version: "9.4.3"
+elasticsearch_repo_url: "https://artifacts.elastic.co/packages/9.x/apt"
+elasticsearch_gpg_key_url: "https://artifacts.elastic.co/GPG-KEY-elasticsearch"
+
+# Cluster (un seul noeud sur le site A)
+elasticsearch_cluster_name: usine-logicielle
+elasticsearch_node_name: "{{ inventory_hostname }}"
+
+# Emplacements (ceux du paquet Debian)
+elasticsearch_data_dir: /var/lib/elasticsearch
+elasticsearch_log_dir: /var/log/elasticsearch
+
+# Reseau
+elasticsearch_network_host: "0.0.0.0"
+elasticsearch_http_port: 9200
+
+# Memoire de la JVM (au plus la moitie de la RAM de la VM)
+elasticsearch_heap: "1g"
+
+# Securite : desactivee en semaine 1 (reseau prive uniquement),
+# a activer en semaine 3 avec un mot de passe chiffre (SOPS)
+elasticsearch_security_enabled: false

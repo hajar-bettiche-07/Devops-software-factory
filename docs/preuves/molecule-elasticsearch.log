@@ -1,0 +1,403 @@
+INFO     default ➜ discovery: scenario test matrix: dependency, cleanup, destroy, syntax, create, prepare, converge, idempotence, side_effect, verify, cleanup, destroy
+INFO     default ➜ prerun: Performing prerun with role_name_check=0...
+INFO     default ➜ dependency: Executing
+WARNING  default ➜ dependency: Missing roles requirements file: requirements.yml
+WARNING  default ➜ dependency: Missing collections requirements file: collections.yml
+WARNING  default ➜ dependency: Executed: 2 missing (Remove from test_sequence to suppress)
+INFO     default ➜ cleanup: Executing
+WARNING  default ➜ cleanup: Executed: Missing playbook (Remove from test_sequence to suppress)
+INFO     default ➜ destroy: Executing
+INFO     Sanity checks: 'docker'
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/venv-ansible/lib/python3.12/site-packages/molecule_plugins/docke
+  │   r/playbooks/destroy.yml
+  │ 
+  │ 
+  │ PLAY [Destroy]
+  │   *****************************************************************
+  │ 
+  │ TASK [Set async_dir for HOME env]
+  │   **********************************************
+  │ ok: [localhost]
+  │ 
+  │ TASK [Destroy molecule instance(s)]
+  │   ********************************************
+  │ changed: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Wait for instance(s) deletion to complete]
+  │   *******************************
+  │ FAILED - RETRYING: [localhost]: Wait for instance(s) deletion to complete
+  │   (299 retries left).
+  │ ok: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Delete docker networks(s)]
+  │   ***********************************************
+  │ skipping: [localhost]
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ localhost                  : ok=3    changed=1    unreachable=0    failed=0
+  │   skipped=1    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ destroy: Executed: Successful
+INFO     default ➜ syntax: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ --syntax-check
+  │ /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/def
+  │   ault/converge.yml
+  │ 
+  │ 
+  │ playbook:
+  │   /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/d
+  │   efault/converge.yml
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ syntax: Executed: Successful
+INFO     default ➜ create: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/venv-ansible/lib/python3.12/site-packages/molecule_plugins/docke
+  │   r/playbooks/create.yml
+  │ 
+  │ 
+  │ PLAY [Create]
+  │   ******************************************************************
+  │ 
+  │ TASK [Set async_dir for HOME env]
+  │   **********************************************
+  │ ok: [localhost]
+  │ 
+  │ TASK [Log into a Docker registry]
+  │   **********************************************
+  │ skipping: [localhost] => (item=(censored due to no_log)) 
+  │ skipping: [localhost]
+  │ 
+  │ TASK [Check presence of custom Dockerfiles]
+  │   ************************************
+  │ ok: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Create Dockerfiles from image names]
+  │   *************************************
+  │ skipping: [localhost] => (item=None) 
+  │ skipping: [localhost]
+  │ 
+  │ TASK [Synchronization the context]
+  │   *********************************************
+  │ skipping: [localhost] => (item=None) 
+  │ skipping: [localhost]
+  │ 
+  │ TASK [Discover local Docker images]
+  │   ********************************************
+  │ ok: [localhost] => (item=unix://var/run/docker.sock)
+  │ 
+  │ TASK [Create docker network(s)]
+  │   ************************************************
+  │ skipping: [localhost]
+  │ 
+  │ TASK [Build an Ansible compatible image (new)]
+  │   *********************************
+  │ skipping: [localhost] =>
+  │   (item=molecule_local/geerlingguy/docker-ubuntu2404-ansible:latest) 
+  │ skipping: [localhost]
+  │ 
+  │ TASK [Determine the CMD directives]
+  │   ********************************************
+  │ ok: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Create molecule instance(s)]
+  │   *********************************************
+  │ changed: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Wait for instance(s) creation to complete]
+  │   *******************************
+  │ FAILED - RETRYING: [localhost]: Wait for instance(s) creation to complete
+  │   (299 retries left).
+  │ changed: [localhost] => (item=es-test)
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ localhost                  : ok=6    changed=2    unreachable=0    failed=0
+  │   skipped=5    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ create: Executed: Successful
+INFO     default ➜ prepare: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/def
+  │   ault/prepare.yml
+  │ 
+  │ 
+  │ PLAY [Prepare]
+  │   *****************************************************************
+  │ 
+  │ TASK [Creer le dossier des pages de manuel (absent de l'image Docker
+  │   minimale)] ***
+  │ changed: [es-test]
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ es-test                    : ok=1    changed=1    unreachable=0    failed=0
+  │   skipped=0    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ prepare: Executed: Successful
+INFO     default ➜ converge: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/def
+  │   ault/converge.yml
+  │ 
+  │ 
+  │ PLAY [Converge]
+  │   ****************************************************************
+  │ 
+  │ TASK [Gathering Facts]
+  │   *********************************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Appliquer le role elasticsearch]
+  │   *****************************************
+  │ included: elasticsearch for es-test
+  │ 
+  │ TASK [elasticsearch : Installer le prerequis pour gerer les depots APT
+  │   (deb822)] ***
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Ajouter le depot APT officiel d'Elastic (signe par
+  │   GPG)] ***
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Regler le parametre noyau vm.max_map_count (requis
+  │   par Elasticsearch)] ***
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Installer Elasticsearch (version figee, cache APT
+  │   rafraichi)] ***
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Deployer la configuration elasticsearch.yml]
+  │   *************
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Regler la memoire de la JVM]
+  │   *****************************
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Appliquer les redemarrages en attente]
+  │   *******************
+  │ 
+  │ RUNNING HANDLER [elasticsearch : Redemarrer elasticsearch]
+  │   *********************
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Demarrer Elasticsearch et l'activer au demarrage]
+  │   ********
+  │ changed: [es-test]
+  │ 
+  │ TASK [elasticsearch : Attendre que le cluster soit operationnel (green ou
+  │   yellow)] ***
+  │ ok: [es-test]
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ es-test                    : ok=11   changed=8    unreachable=0    failed=0
+  │   skipped=0    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ converge: Executed: Successful
+INFO     default ➜ idempotence: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest,molecule-idempotence-notest
+  │ /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/def
+  │   ault/converge.yml
+  │ 
+  │ 
+  │ PLAY [Converge]
+  │   ****************************************************************
+  │ 
+  │ TASK [Gathering Facts]
+  │   *********************************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Appliquer le role elasticsearch]
+  │   *****************************************
+  │ included: elasticsearch for es-test
+  │ 
+  │ TASK [elasticsearch : Installer le prerequis pour gerer les depots APT
+  │   (deb822)] ***
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Ajouter le depot APT officiel d'Elastic (signe par
+  │   GPG)] ***
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Regler le parametre noyau vm.max_map_count (requis
+  │   par Elasticsearch)] ***
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Installer Elasticsearch (version figee, cache APT
+  │   rafraichi)] ***
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Deployer la configuration elasticsearch.yml]
+  │   *************
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Regler la memoire de la JVM]
+  │   *****************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Appliquer les redemarrages en attente]
+  │   *******************
+  │ 
+  │ TASK [elasticsearch : Demarrer Elasticsearch et l'activer au demarrage]
+  │   ********
+  │ ok: [es-test]
+  │ 
+  │ TASK [elasticsearch : Attendre que le cluster soit operationnel (green ou
+  │   yellow)] ***
+  │ ok: [es-test]
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ es-test                    : ok=10   changed=0    unreachable=0    failed=0
+  │   skipped=0    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ idempotence: Executed: Successful
+INFO     default ➜ side_effect: Executing
+WARNING  default ➜ side_effect: Executed: Missing playbook (Remove from test_sequence to suppress)
+INFO     default ➜ verify: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/Devops-software-factory/ansible/roles/elasticsearch/molecule/def
+  │   ault/verify.yml
+  │ 
+  │ 
+  │ PLAY [Verify]
+  │   ******************************************************************
+  │ 
+  │ TASK [Recuperer l'etat des services]
+  │   *******************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Le service elasticsearch est actif et active au demarrage]
+  │   ***************
+  │ ok: [es-test] => {
+  │     "changed": false,
+  │     "msg": "elasticsearch.service : running + enabled"
+  │ }
+  │ 
+  │ TASK [Interroger Elasticsearch]
+  │   ************************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [La version installee est la bonne]
+  │   ***************************************
+  │ ok: [es-test] => {
+  │     "changed": false,
+  │     "msg": "Elasticsearch 9.4.3 (cluster usine-logicielle)"
+  │ }
+  │ 
+  │ TASK [Le parametre noyau vm.max_map_count est applique]
+  │   ************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Indexer un document de test]
+  │   *********************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Rechercher le document indexe]
+  │   *******************************************
+  │ ok: [es-test]
+  │ 
+  │ TASK [Le document est bien retrouve (indexation + recherche OK)]
+  │   ***************
+  │ ok: [es-test] => {
+  │     "changed": false,
+  │     "msg": "Indexation et recherche OK (1 document)"
+  │ }
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ es-test                    : ok=8    changed=0    unreachable=0    failed=0
+  │   skipped=0    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ verify: Executed: Successful
+INFO     default ➜ cleanup: Executing
+WARNING  default ➜ cleanup: Executed: Missing playbook (Remove from test_sequence to suppress)
+INFO     default ➜ destroy: Executing
+  ┌──────────────────────────────────────────────────────────────────────────────────
+  │ ansible-playbook --inventory
+  │ /home/amina/.ansible/tmp/molecule.rhuM.default/inventory
+  │   --skip-tags molecule-notest,notest
+  │ /home/amina/venv-ansible/lib/python3.12/site-packages/molecule_plugins/docke
+  │   r/playbooks/destroy.yml
+  │ 
+  │ 
+  │ PLAY [Destroy]
+  │   *****************************************************************
+  │ 
+  │ TASK [Set async_dir for HOME env]
+  │   **********************************************
+  │ ok: [localhost]
+  │ 
+  │ TASK [Destroy molecule instance(s)]
+  │   ********************************************
+  │ changed: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Wait for instance(s) deletion to complete]
+  │   *******************************
+  │ FAILED - RETRYING: [localhost]: Wait for instance(s) deletion to complete
+  │   (299 retries left).
+  │ changed: [localhost] => (item=es-test)
+  │ 
+  │ TASK [Delete docker networks(s)]
+  │   ***********************************************
+  │ skipping: [localhost]
+  │ 
+  │ PLAY RECAP
+  │   *********************************************************************
+  │ localhost                  : ok=3    changed=2    unreachable=0    failed=0
+  │   skipped=1    rescued=0    ignored=0
+  │ 
+  └─ Return code: 0 ─────────────────────────────────────────────────────────────────
+INFO     default ➜ destroy: Executed: Successful
+INFO     default ➜ scenario: Pruning extra files from scenario ephemeral directory
+WARNING  Molecule executed 1 scenario (1 missing files)
+
+DETAILS                                                                        
+default ➜ dependency: Executed: 2 missing (Remove from test_sequence to suppress)
+default ➜ cleanup: Executed: Missing playbook (Remove from test_sequence to suppress)
+default ➜ destroy: Executed: Successful
+default ➜ syntax: Executed: Successful
+default ➜ create: Executed: Successful
+default ➜ prepare: Executed: Successful
+default ➜ converge: Executed: Successful
+default ➜ idempotence: Executed: Successful
+default ➜ side_effect: Executed: Missing playbook (Remove from test_sequence to suppress)
+default ➜ verify: Executed: Successful
+default ➜ cleanup: Executed: Missing playbook (Remove from test_sequence to suppress)
+default ➜ destroy: Executed: Successful
+
+SCENARIO RECAP                                                                 
+default                   : actions=12  successful=8  disabled=0  skipped=0  missing=5  failed=0
+
