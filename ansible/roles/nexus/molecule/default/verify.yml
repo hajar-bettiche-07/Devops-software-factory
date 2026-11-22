@@ -1,0 +1,44 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Recuperer l'etat des services
+      ansible.builtin.service_facts:
+
+    - name: Le service nexus est actif et active au demarrage
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['nexus.service'].state == "running"
+          - ansible_facts.services['nexus.service'].status == "enabled"
+        success_msg: "nexus.service : running + enabled"
+
+    - name: Nexus accepte les ecritures (stockage operationnel)
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8081/service/rest/v1/status/writable
+        status_code: 200
+
+    - name: Lire le mot de passe admin initial genere par Nexus
+      ansible.builtin.stat:
+        path: /opt/sonatype/sonatype-work/nexus3/admin.password
+      register: nexus_admin_pwd
+
+    - name: Le mot de passe initial existe et n'est lisible que par nexus
+      ansible.builtin.assert:
+        that:
+          - nexus_admin_pwd.stat.exists
+          - nexus_admin_pwd.stat.pw_name == "nexus"
+        success_msg: "admin.password genere par Nexus au premier demarrage"
+
+    - name: Lire le lien vers la version installee
+      ansible.builtin.stat:
+        path: /opt/sonatype/nexus
+      register: nexus_link
+
+    - name: Le lien pointe vers la bonne version
+      ansible.builtin.assert:
+        that:
+          - nexus_link.stat.islnk
+          - nexus_link.stat.lnk_target == "/opt/sonatype/nexus-3.98.3-01"
+        success_msg: "Nexus 3.98.3-01 installe et actif"

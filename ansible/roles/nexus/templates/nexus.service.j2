@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Sonatype Nexus Repository
+After=network.target
+
+[Service]
+Type=forking
+LimitNOFILE=65536
+User={{ nexus_user }}
+Group={{ nexus_group }}
+Environment=APP_JAVA_HOME={{ nexus_java_home }}
+ExecStart={{ nexus_link }}/bin/nexus start
+ExecStop={{ nexus_link }}/bin/nexus stop
+Restart=on-abort
+TimeoutSec=600
+
+[Install]
+WantedBy=multi-user.target
