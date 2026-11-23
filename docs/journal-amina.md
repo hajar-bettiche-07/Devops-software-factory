@@ -90,3 +90,17 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - 1er déploiement : failed=0 sur les 3 serveurs ; 2e passage : changed=0 (idempotence)
 - Accès : Gitea :3000, Nexus :8081, Elasticsearch :9200
 - Preuves : docs/preuves/deploiement-site-a*.log
+
+
+
+## 2026-11-23 : Site B, installation de Proxmox VE
+- Diagnostic : Hyper-V actif sous Windows (HypervisorPresent=True) empêchait la
+  virtualisation imbriquée, cause du blocage de Proxmox chez Hajar
+- Hyper-V désactivé (bcdedit + Intégrité de la mémoire), vérifié : HypervisorPresent=False
+- VM Proxmox créée par script (site-b/virtualbox/04-create-proxmox-vm.ps1) :
+  12 Go RAM, 6 cœurs, 120 Go, virtualisation imbriquée
+- Proxmox VE 9.2.2 installé : 192.168.56.10, pont vmbr0, NAT vers nic1 pour Internet
+- Virtualisation imbriquée vérifiée dans Proxmox : vmx/svm = 6 (KVM disponible)
+- Dépôts enterprise désactivés, no-subscription ajouté, système mis à jour (noyau 7.0.14)
+- Utilisateur terraform@pve + token API pour le Terraform de Hajar (secret hors Git)
+- Configuration réseau versionnée : site-b/proxmox/interfaces
