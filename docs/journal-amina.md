@@ -104,3 +104,14 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Dépôts enterprise désactivés, no-subscription ajouté, système mis à jour (noyau 7.0.14)
 - Utilisateur terraform@pve + token API pour le Terraform de Hajar (secret hors Git)
 - Configuration réseau versionnée : site-b/proxmox/interfaces
+
+
+
+## 2026-11-24 : Réseau hybride Tailscale (avec Hajar)
+- Tailscale installé sur Proxmox (pve-site-b) et ansible-control (ansible-control-site-a)
+- Routeurs de sous-réseau : 192.168.56.0/24 (site B) et 192.168.60.0/24 (site A),
+  routes approuvées, expiration des clés désactivée, tailnet partagé avec Hajar
+- Hajar accède à Proxmox et au site A depuis chez elle
+- Comptes Proxmox : root réservé, compte nominatif hajar@pve (PVEAdmin),
+  token terraform@pve!tf pour Terraform (moindre privilège)
+- Stockage local : contenus snippets et import activés pour les templates cloud-init
