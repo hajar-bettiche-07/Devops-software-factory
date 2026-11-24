@@ -1,0 +1,27 @@
+
+Profile:   Conformite du serveur Nexus Repository (site A) (nexus)
+Version:   0.1.0
+Target:    ssh://amina@192.168.60.12:22
+Target ID: b811710b-91bf-57a7-800d-16c6e3ec50d9
+
+  ✔  nexus-01-java: Java 21 (prerequis de Nexus) est installe
+     ✔  System Package openjdk-21-jre-headless is expected to be installed
+  ✔  nexus-02-installation: Nexus est installe et le lien vers la version active existe
+     ✔  File /opt/sonatype/nexus is expected to be symlink
+     ✔  File /opt/sonatype/nexus/bin/nexus is expected to exist
+  ✔  nexus-03-utilisateur: Nexus tourne avec un utilisateur systeme dedie (pas root)
+     ✔  User nexus is expected to exist
+  ✔  nexus-04-service: Le service nexus est actif et demarre au boot
+     ✔  Service nexus is expected to be installed
+     ✔  Service nexus is expected to be enabled
+     ✔  Service nexus is expected to be running
+  ✔  nexus-05-limites: La limite de fichiers ouverts recommandee par Sonatype est appliquee
+     ✔  File /etc/systemd/system/nexus.service content is expected to match /LimitNOFILE=65536/
+  ✔  nexus-06-port: Nexus ecoute sur le port 8081
+     ✔  Port 8081 is expected to be listening
+  ✔  nexus-07-api: L'API de statut Nexus repond
+     ✔  HTTP GET on http://192.168.60.12:8081/service/rest/v1/status status is expected to cmp == 200
+
+
+Profile Summary: 7 successful controls, 0 control failures, 0 controls skipped
+Test Summary: 10 successful, 0 failures, 0 skipped

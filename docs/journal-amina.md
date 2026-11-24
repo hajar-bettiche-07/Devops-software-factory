@@ -115,3 +115,15 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Comptes Proxmox : root réservé, compte nominatif hajar@pve (PVEAdmin),
   token terraform@pve!tf pour Terraform (moindre privilège)
 - Stockage local : contenus snippets et import activés pour les templates cloud-init
+
+
+
+
+## 2026-11-24 : Semaine 2, tests de conformité InSpec (site A)
+- Installation de Cinc Auditor 7.3.4 (distribution open source d'InSpec) sur ansible-control
+- Profil `tests/inspec/gitea` : 6 contrôles (binaire, utilisateur dédié, service, port 3000, configuration sécurisée, API de santé)
+- Exécution par SSH sur gitea-01 : 6/6 contrôles OK, 11/11 tests OK (preuve : `docs/preuves/inspec-gitea.log`)
+
+
+
+- Profil `tests/inspec/nexus` : 7 contrôles (Java 21, installation, utilisateur dédié, service, LimitNOFILE, port 8081, API de statut) : 7/7 OK (preuve : `docs/preuves/inspec-nexus.log`)
