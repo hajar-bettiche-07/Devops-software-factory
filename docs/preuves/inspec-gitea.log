@@ -1,0 +1,27 @@
+
+Profile:   Conformite du serveur Gitea (site A) (gitea)
+Version:   0.1.0
+Target:    ssh://amina@192.168.60.11:22
+Target ID: 46996ac3-7b97-5328-bce6-7cc2d48040ef
+
+  ✔  gitea-01-binaire: Le binaire Gitea est installe
+     ✔  File /usr/local/bin/gitea is expected to exist
+     ✔  File /usr/local/bin/gitea is expected to be executable
+  ✔  gitea-02-utilisateur: Gitea tourne avec un utilisateur systeme dedie (pas root)
+     ✔  User git is expected to exist
+  ✔  gitea-03-service: Le service gitea est actif et demarre au boot
+     ✔  Service gitea is expected to be installed
+     ✔  Service gitea is expected to be enabled
+     ✔  Service gitea is expected to be running
+  ✔  gitea-04-port: Gitea ecoute sur le port 3000
+     ✔  Port 3000 is expected to be listening
+  ✔  gitea-05-config: Installation verrouillee et inscriptions fermees
+     ✔  File /etc/gitea/app.ini is expected to exist
+     ✔  File /etc/gitea/app.ini content is expected to match /INSTALL_LOCK\s*=\s*true/i
+     ✔  File /etc/gitea/app.ini content is expected to match /DISABLE_REGISTRATION\s*=\s*true/i
+  ✔  gitea-06-api: L'API de sante Gitea repond
+     ✔  HTTP GET on http://192.168.60.11:3000/api/healthz status is expected to cmp == 200
+
+
+Profile Summary: 6 successful controls, 0 control failures, 0 controls skipped
+Test Summary: 11 successful, 0 failures, 0 skipped
