@@ -1,0 +1,27 @@
+
+Profile:   Conformite du serveur Elasticsearch (site A) (elasticsearch)
+Version:   0.1.0
+Target:    ssh://amina@192.168.60.13:22
+Target ID: 8178e60a-642d-5df7-bd65-0eafdbf976c1
+
+  ✔  es-01-paquet: Elasticsearch est installe dans la version figee
+     ✔  System Package elasticsearch is expected to be installed
+     ✔  System Package elasticsearch version is expected to cmp == "9.4.3"
+  ✔  es-02-noyau: vm.max_map_count est regle a 262144 (prerequis Elasticsearch)
+     ✔  Kernel Parameter vm.max_map_count value is expected to cmp == 262144
+  ✔  es-03-config: Le cluster porte le bon nom
+     ✔  File /etc/elasticsearch/elasticsearch.yml is expected to exist
+     ✔  File /etc/elasticsearch/elasticsearch.yml content is expected to match /cluster\.name:\s*usine-logicielle/
+  ✔  es-04-service: Le service elasticsearch est actif et demarre au boot
+     ✔  Service elasticsearch is expected to be installed
+     ✔  Service elasticsearch is expected to be enabled
+     ✔  Service elasticsearch is expected to be running
+  ✔  es-05-port: Elasticsearch ecoute sur le port 9200
+     ✔  Port 9200 is expected to be listening
+  ✔  es-06-sante: Le cluster est en bonne sante (green ou yellow)
+     ✔  HTTP GET on http://localhost:9200/_cluster/health status is expected to cmp == 200
+     ✔  HTTP GET on http://localhost:9200/_cluster/health body is expected to match /"status":"(green|yellow)"/
+
+
+Profile Summary: 6 successful controls, 0 control failures, 0 controls skipped
+Test Summary: 11 successful, 0 failures, 0 skipped

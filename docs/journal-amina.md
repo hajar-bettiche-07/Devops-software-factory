@@ -127,3 +127,8 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 
 
 - Profil `tests/inspec/nexus` : 7 contrôles (Java 21, installation, utilisateur dédié, service, LimitNOFILE, port 8081, API de statut) : 7/7 OK (preuve : `docs/preuves/inspec-nexus.log`)
+
+
+
+- Profil `tests/inspec/elasticsearch` : 6 contrôles (version figée 9.4.3, vm.max_map_count, nom du cluster, service, port 9200, santé du cluster) : 6/6 OK (preuve : `docs/preuves/inspec-elasticsearch.log`)
+- Bilan site A : 19 contrôles de conformité, tous OK

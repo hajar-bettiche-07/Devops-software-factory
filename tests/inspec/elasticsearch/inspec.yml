@@ -1,0 +1,12 @@
+name: elasticsearch
+title: Conformite du serveur Elasticsearch (site A)
+maintainer: Amina El Korty
+summary: Verifie que le role Ansible elasticsearch a bien deploye un noeud fonctionnel
+version: 0.1.0
+supports:
+  - platform-name: ubuntu
+inputs:
+  - name: elasticsearch_version
+    value: 9.4.3
+  - name: elasticsearch_cluster
+    value: usine-logicielle
