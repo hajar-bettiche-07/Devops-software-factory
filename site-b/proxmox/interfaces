@@ -1,0 +1,27 @@
+# Site B : Proxmox VE 9.2 (VM VirtualBox "proxmox")
+# Emplacement dans Proxmox : /etc/network/interfaces
+# nic0 = carte 1 VirtualBox (reseau prive hote 192.168.56.0/24)
+# nic1 = carte 2 VirtualBox (NAT, acces Internet)
+auto lo
+iface lo inet loopback
+
+# nic0 : carte du site B, branchee sur le pont vmbr0
+iface nic0 inet manual
+
+# nic1 : carte NAT de VirtualBox (acces Internet)
+auto nic1
+iface nic1 inet dhcp
+
+# vmbr0 : pont du site B (192.168.56.0/24), ou seront branchees les VM
+# Proxmox partage Internet avec les VM (NAT masquerade vers nic1)
+auto vmbr0
+iface vmbr0 inet static
+    address 192.168.56.10/24
+    bridge-ports nic0
+    bridge-stp off
+    bridge-fd 0
+    post-up   echo 1 > /proc/sys/net/ipv4/ip_forward
+    post-up   iptables -t nat -A POSTROUTING -s 192.168.56.0/24 -o nic1 -j MASQUERADE
+    post-down iptables -t nat -D POSTROUTING -s 192.168.56.0/24 -o nic1 -j MASQUERADE
+
+source /etc/network/interfaces.d/*
