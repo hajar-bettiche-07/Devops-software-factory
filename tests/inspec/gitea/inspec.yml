@@ -1,0 +1,10 @@
+name: gitea
+title: Conformite du serveur Gitea (site A)
+maintainer: Amina El Korty
+summary: Verifie que le role Ansible gitea a bien deploye un Gitea fonctionnel et securise
+version: 0.1.0
+supports:
+  - platform-name: ubuntu
+inputs:
+  - name: gitea_url
+    value: http://192.168.60.11:3000

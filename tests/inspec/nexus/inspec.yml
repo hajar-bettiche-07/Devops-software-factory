@@ -1,0 +1,10 @@
+name: nexus
+title: Conformite du serveur Nexus Repository (site A)
+maintainer: Amina El Korty
+summary: Verifie que le role Ansible nexus a bien deploye un Nexus fonctionnel
+version: 0.1.0
+supports:
+  - platform-name: ubuntu
+inputs:
+  - name: nexus_url
+    value: http://192.168.60.12:8081
