@@ -1,0 +1,10 @@
+---
+k8s_control_plane_advertise_ip: "{{ ansible_host }}"
+k8s_control_plane_pod_cidr: "10.244.0.0/16"
+k8s_control_plane_admin_user: amina
+
+# Reseau des pods : Flannel, version figee
+k8s_control_plane_flannel_version: "v0.28.9"
+k8s_control_plane_flannel_url: "https://github.com/flannel-io/flannel/releases/download/{{ k8s_control_plane_flannel_version }}/kube-flannel.yml"
+# Carte du reseau prive (enp0s3 = NAT, meme IP sur toutes les VMs)
+k8s_control_plane_flannel_iface: enp0s8

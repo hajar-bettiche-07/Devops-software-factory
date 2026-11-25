@@ -141,3 +141,5 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Inventaire : groupes k8s_control_plane, k8s_workers, k8s_cluster
 - Rôle Ansible `k8s_node` : swap off, modules overlay/br_netfilter, sysctl, containerd 2.4.2 (cgroup systemd), kubelet/kubeadm/kubectl v1.36.7 bloqués (hold), node-ip sur le réseau privé
 - ansible-lint : Passed (profil production) ; playbook idempotent (changed=0 au 2e passage)
+- Rôles `k8s_control_plane` (kubeadm init, kubeconfig, Flannel v0.28.9 forcé sur enp0s8, jeton de jonction 1 h) et `k8s_worker` (kubeadm join)
+- Résultat : 2 nœuds Ready (v1.36.7), INTERNAL-IP sur le réseau privé, tous les pods système Running ; playbook idempotent

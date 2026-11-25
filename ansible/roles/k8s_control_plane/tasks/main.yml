@@ -1,0 +1,57 @@
+---
+- name: Initialiser le control plane (kubeadm init)
+  ansible.builtin.command: >-
+    kubeadm init
+    --apiserver-advertise-address={{ k8s_control_plane_advertise_ip }}
+    --pod-network-cidr={{ k8s_control_plane_pod_cidr }}
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Creer le dossier .kube de l'administrateur
+  ansible.builtin.file:
+    path: "/home/{{ k8s_control_plane_admin_user }}/.kube"
+    state: directory
+    owner: "{{ k8s_control_plane_admin_user }}"
+    group: "{{ k8s_control_plane_admin_user }}"
+    mode: "0700"
+
+- name: Copier le kubeconfig administrateur
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ k8s_control_plane_admin_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ k8s_control_plane_admin_user }}"
+    group: "{{ k8s_control_plane_admin_user }}"
+    mode: "0600"
+
+- name: Telecharger le manifeste Flannel {{ k8s_control_plane_flannel_version }}
+  ansible.builtin.get_url:
+    url: "{{ k8s_control_plane_flannel_url }}"
+    dest: /etc/kubernetes/kube-flannel.yml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Forcer Flannel sur la carte du reseau prive
+  ansible.builtin.replace:
+    path: /etc/kubernetes/kube-flannel.yml
+    regexp: '^( +)- --kube-subnet-mgr\n(?! +- --iface)'
+    replace: '\1- --kube-subnet-mgr\n\1- --iface={{ k8s_control_plane_flannel_iface }}\n'
+
+- name: Installer le reseau des pods (Flannel)
+  ansible.builtin.command: kubectl apply -f /etc/kubernetes/kube-flannel.yml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: k8s_control_plane_flannel
+  changed_when: >-
+    'created' in k8s_control_plane_flannel.stdout or
+    'configured' in k8s_control_plane_flannel.stdout
+
+- name: Generer une commande de jonction pour les workers (valable 1 h)
+  ansible.builtin.command: kubeadm token create --print-join-command --ttl 1h
+  register: k8s_control_plane_join
+  changed_when: false
+
+- name: Memoriser la commande de jonction
+  ansible.builtin.set_fact:
+    k8s_control_plane_join_command: "{{ k8s_control_plane_join.stdout }}"

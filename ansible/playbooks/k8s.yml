@@ -4,3 +4,25 @@
   become: true
   roles:
     - k8s_node
+
+- name: Initialiser le control plane
+  hosts: k8s_control_plane
+  become: true
+  roles:
+    - k8s_control_plane
+
+- name: Joindre les workers
+  hosts: k8s_workers
+  become: true
+  roles:
+    - k8s_worker
+
+- name: Verifier le cluster
+  hosts: k8s_control_plane
+  become: true
+  tasks:
+    - name: Attendre que tous les noeuds soient Ready (5 min max)
+      ansible.builtin.command: kubectl wait --for=condition=Ready nodes --all --timeout=300s
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+      changed_when: false
