@@ -32,10 +32,11 @@
     mode: "0755"
 
 # 2. Controleurs Flux dans le cluster (seulement si absents ou autre version)
+#    Les apostrophes protegent les \ du jsonpath (sinon Ansible les supprime)
 - name: Lire la version de Flux installee dans le cluster
   ansible.builtin.command: >-
     kubectl get namespace flux-system
-    -o jsonpath={.metadata.labels.app\.kubernetes\.io/version}
+    -o jsonpath='{.metadata.labels.app\.kubernetes\.io/version}'
   environment:
     KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
   register: k8s_flux_installed
