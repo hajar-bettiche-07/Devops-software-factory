@@ -1,0 +1,146 @@
+---
+# 1. Swap : kubelet refuse de demarrer si le swap est actif
+- name: Desactiver le swap immediatement
+  ansible.builtin.command: swapoff -a
+  when: ansible_facts['swaptotal_mb'] | int > 0
+  changed_when: true
+
+- name: Desactiver le swap au demarrage (fstab)
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#].*\sswap\s.*)$'
+    replace: '# \1'
+
+# 2. Noyau : modules et routage pour le reseau des pods
+- name: Charger les modules noyau au demarrage
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Charger les modules noyau maintenant
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - overlay
+    - br_netfilter
+
+- name: Parametres reseau du noyau pour Kubernetes
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-kubernetes.conf
+    reload: true
+  loop:
+    - net.bridge.bridge-nf-call-iptables
+    - net.bridge.bridge-nf-call-ip6tables
+    - net.ipv4.ip_forward
+
+# 3. Depots apt (Docker pour containerd 2.x, Kubernetes officiel)
+- name: Installer les prerequis apt
+  ansible.builtin.apt:
+    name:
+      - python3-debian
+      - ca-certificates
+      - curl
+      - gpg
+      - conntrack
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Depot Docker (fournit containerd 2.x)
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Depot Kubernetes {{ k8s_node_version_minor }}
+  ansible.builtin.deb822_repository:
+    name: kubernetes
+    types: deb
+    uris: "{{ k8s_node_repo_url }}"
+    suites: /
+    signed_by: "{{ k8s_node_repo_url }}Release.key"
+    state: present
+
+# 4. containerd : moteur de conteneurs, cgroup systemd comme kubelet
+- name: Installer containerd
+  ansible.builtin.apt:
+    name: containerd.io
+    state: present
+    update_cache: true
+
+- name: Generer la configuration par defaut de containerd
+  ansible.builtin.command: containerd config default
+  register: k8s_node_containerd_default
+  changed_when: false
+
+- name: Verifier que l'option SystemdCgroup existe
+  ansible.builtin.assert:
+    that: "'SystemdCgroup = false' in k8s_node_containerd_default.stdout"
+    fail_msg: "Option SystemdCgroup introuvable dans la config containerd"
+
+- name: Configurer containerd (cgroup systemd)
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    content: "{{ k8s_node_containerd_default.stdout | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true') }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redemarrer containerd
+
+- name: Configurer crictl (outil de diagnostic des conteneurs)
+  ansible.builtin.copy:
+    dest: /etc/crictl.yaml
+    content: |
+      runtime-endpoint: unix:///run/containerd/containerd.sock
+      image-endpoint: unix:///run/containerd/containerd.sock
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Demarrer et activer containerd
+  ansible.builtin.systemd_service:
+    name: containerd
+    state: started
+    enabled: true
+
+- name: Appliquer la configuration containerd maintenant
+  ansible.builtin.meta: flush_handlers
+
+# 5. Kubernetes : paquets figes + IP du noeud
+- name: Installer kubelet, kubeadm et kubectl
+  ansible.builtin.apt:
+    name: "{{ k8s_node_packages }}"
+    state: present
+    update_cache: true
+
+- name: Bloquer les mises a jour automatiques des paquets Kubernetes
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: "{{ k8s_node_packages }}"
+
+- name: Forcer l'IP du noeud sur le reseau prive
+  ansible.builtin.copy:
+    dest: /etc/default/kubelet
+    content: "KUBELET_EXTRA_ARGS=--node-ip={{ k8s_node_ip }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redemarrer kubelet
+
+- name: Activer kubelet au demarrage
+  ansible.builtin.systemd_service:
+    name: kubelet
+    enabled: true

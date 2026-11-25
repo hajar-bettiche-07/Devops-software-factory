@@ -1,0 +1,10 @@
+---
+- name: Redemarrer containerd
+  ansible.builtin.systemd_service:
+    name: containerd
+    state: restarted
+
+- name: Redemarrer kubelet
+  ansible.builtin.systemd_service:
+    name: kubelet
+    state: restarted

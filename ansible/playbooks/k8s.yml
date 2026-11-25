@@ -1,0 +1,6 @@
+---
+- name: Preparer les noeuds du cluster kubeadm
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - k8s_node
