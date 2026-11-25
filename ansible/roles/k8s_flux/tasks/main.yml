@@ -1,0 +1,95 @@
+---
+# 1. CLI Flux
+- name: Telecharger la CLI Flux {{ k8s_flux_version }}
+  ansible.builtin.get_url:
+    url: "{{ k8s_flux_release_url }}/{{ k8s_flux_archive }}"
+    dest: "/tmp/{{ k8s_flux_archive }}"
+    checksum: "sha256:{{ k8s_flux_release_url }}/flux_{{ k8s_flux_version }}_checksums.txt"
+    mode: "0644"
+
+- name: Creer le dossier d'extraction de Flux
+  ansible.builtin.file:
+    path: "/opt/flux-{{ k8s_flux_version }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Extraire la CLI Flux
+  ansible.builtin.unarchive:
+    src: "/tmp/{{ k8s_flux_archive }}"
+    dest: "/opt/flux-{{ k8s_flux_version }}"
+    remote_src: true
+    creates: "/opt/flux-{{ k8s_flux_version }}/flux"
+
+- name: Installer le binaire flux
+  ansible.builtin.copy:
+    src: "/opt/flux-{{ k8s_flux_version }}/flux"
+    dest: /usr/local/bin/flux
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+# 2. Controleurs Flux dans le cluster (seulement si absents ou autre version)
+- name: Lire la version de Flux installee dans le cluster
+  ansible.builtin.command: >-
+    kubectl get namespace flux-system
+    -o jsonpath={.metadata.labels.app\.kubernetes\.io/version}
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  register: k8s_flux_installed
+  changed_when: false
+  failed_when: false
+
+- name: Installer les controleurs Flux v{{ k8s_flux_version }}
+  ansible.builtin.command: flux install --version=v{{ k8s_flux_version }}
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  when: k8s_flux_installed.stdout != 'v' ~ k8s_flux_version
+  changed_when: true
+
+# 3. Acces au depot : deploy key en lecture seule
+- name: Copier la cle privee de la deploy key
+  ansible.builtin.copy:
+    src: "{{ k8s_flux_deploy_key_src }}"
+    dest: "{{ k8s_flux_deploy_key_dest }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Verifier si le secret d'acces Git existe
+  ansible.builtin.command: kubectl get secret flux-system -n flux-system
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  register: k8s_flux_secret
+  changed_when: false
+  failed_when: false
+
+- name: Creer le secret d'acces Git (deploy key)
+  ansible.builtin.command: >-
+    flux create secret git flux-system
+    --url={{ k8s_flux_repo_url }}
+    --private-key-file={{ k8s_flux_deploy_key_dest }}
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  when: k8s_flux_secret.rc != 0
+  changed_when: true
+
+# 4. Synchronisation : depot -> cluster
+- name: Ecrire la configuration de synchronisation Flux
+  ansible.builtin.template:
+    src: flux-sync.yaml.j2
+    dest: /etc/kubernetes/flux-sync.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Appliquer la configuration de synchronisation
+  ansible.builtin.command: kubectl apply -f /etc/kubernetes/flux-sync.yaml
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  register: k8s_flux_sync
+  changed_when: >-
+    'created' in k8s_flux_sync.stdout or
+    'configured' in k8s_flux_sync.stdout
