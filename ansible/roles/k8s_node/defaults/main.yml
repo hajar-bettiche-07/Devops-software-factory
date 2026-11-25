@@ -1,0 +1,12 @@
+---
+# Version mineure de Kubernetes (depot officiel pkgs.k8s.io)
+k8s_node_version_minor: "v1.36"
+k8s_node_repo_url: "https://pkgs.k8s.io/core:/stable:/{{ k8s_node_version_minor }}/deb/"
+
+# IP annoncee par kubelet : celle du reseau prive (pas l'IP NAT 10.0.2.15)
+k8s_node_ip: "{{ ansible_host }}"
+
+k8s_node_packages:
+  - kubelet
+  - kubeadm
+  - kubectl

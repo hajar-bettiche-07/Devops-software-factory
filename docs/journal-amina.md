@@ -132,3 +132,16 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 
 - Profil `tests/inspec/elasticsearch` : 6 contrôles (version figée 9.4.3, vm.max_map_count, nom du cluster, service, port 9200, santé du cluster) : 6/6 OK (preuve : `docs/preuves/inspec-elasticsearch.log`)
 - Bilan site A : 19 contrôles de conformité, tous OK
+
+
+
+## 2026-11-25 : Cluster kubeadm sur VirtualBox (début)
+- Choix avec Hajar : cluster kubeadm sur VirtualBox (Proxmox reste pour k3s et Jenkins)
+- 2 VMs créées par le script cloud-init : k8s-cp-01 (192.168.60.21) et k8s-worker-01 (192.168.60.22), 2 CPU et 3 Go de RAM chacune
+- Inventaire : groupes k8s_control_plane, k8s_workers, k8s_cluster
+- Rôle Ansible `k8s_node` : swap off, modules overlay/br_netfilter, sysctl, containerd 2.4.2 (cgroup systemd), kubelet/kubeadm/kubectl v1.36.7 bloqués (hold), node-ip sur le réseau privé
+- ansible-lint : Passed (profil production) ; playbook idempotent (changed=0 au 2e passage)
+- Rôles `k8s_control_plane` (kubeadm init, kubeconfig, Flannel v0.28.9 forcé sur enp0s8, jeton de jonction 1 h) et `k8s_worker` (kubeadm join)
+- Résultat : 2 nœuds Ready (v1.36.7), INTERNAL-IP sur le réseau privé, tous les pods système Running ; playbook idempotent
+- Rôle `k8s_traefik` : Helm v4.2.2 (vérifié par sha256), chart Traefik 41.3.0 en NodePort (30080/30443), mise à jour seulement si la version ou les valeurs changent (idempotent)
+- Test : application whoami (2 replicas) publiée par un Ingress `whoami.local` ; requête OK via Traefik et répartition de charge entre les 2 pods

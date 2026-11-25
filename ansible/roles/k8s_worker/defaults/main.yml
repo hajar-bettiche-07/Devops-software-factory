@@ -1,0 +1,3 @@
+---
+# Premier noeud du groupe control plane (source de la commande de jonction)
+k8s_worker_control_plane: "{{ groups['k8s_control_plane'][0] }}"

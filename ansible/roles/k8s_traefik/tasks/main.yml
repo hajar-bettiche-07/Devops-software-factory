@@ -1,0 +1,78 @@
+---
+# 1. Installer Helm (binaire verifie par somme sha256)
+- name: Telecharger Helm {{ k8s_traefik_helm_version }}
+  ansible.builtin.get_url:
+    url: "{{ k8s_traefik_helm_url }}"
+    dest: "/tmp/helm-{{ k8s_traefik_helm_version }}.tar.gz"
+    checksum: "sha256:{{ k8s_traefik_helm_url }}.sha256sum"
+    mode: "0644"
+
+- name: Creer le dossier d'extraction de Helm
+  ansible.builtin.file:
+    path: "/opt/helm-{{ k8s_traefik_helm_version }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Extraire Helm
+  ansible.builtin.unarchive:
+    src: "/tmp/helm-{{ k8s_traefik_helm_version }}.tar.gz"
+    dest: "/opt/helm-{{ k8s_traefik_helm_version }}"
+    remote_src: true
+    creates: "/opt/helm-{{ k8s_traefik_helm_version }}/linux-amd64/helm"
+
+- name: Installer le binaire helm
+  ansible.builtin.copy:
+    src: "/opt/helm-{{ k8s_traefik_helm_version }}/linux-amd64/helm"
+    dest: /usr/local/bin/helm
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+# 2. Valeurs du chart, versionnees dans le depot
+- name: Ecrire le fichier de valeurs Traefik
+  ansible.builtin.copy:
+    content: "{{ k8s_traefik_values | to_nice_yaml }}"
+    dest: /etc/kubernetes/traefik-values.yaml
+    owner: root
+    group: root
+    mode: "0600"
+
+# 3. Comparer l'etat actuel a l'etat voulu (idempotence)
+- name: Lire la release Traefik installee
+  ansible.builtin.command: helm list -n {{ k8s_traefik_namespace }} -f '^traefik$' -o json
+  environment:
+    KUBECONFIG: "{{ k8s_traefik_kubeconfig }}"
+  register: k8s_traefik_release
+  changed_when: false
+
+- name: Lire les valeurs actuellement deployees
+  ansible.builtin.command: helm get values traefik -n {{ k8s_traefik_namespace }} -o json
+  environment:
+    KUBECONFIG: "{{ k8s_traefik_kubeconfig }}"
+  register: k8s_traefik_current_values
+  changed_when: false
+  failed_when: false
+
+- name: Determiner si Traefik doit etre installe ou mis a jour
+  ansible.builtin.set_fact:
+    k8s_traefik_needs_update: >-
+      {{ (k8s_traefik_release.stdout | from_json | length == 0)
+         or ((k8s_traefik_release.stdout | from_json | first).chart != 'traefik-' ~ k8s_traefik_chart_version)
+         or ((k8s_traefik_current_values.stdout if k8s_traefik_current_values.rc == 0 else '{}') | from_json != k8s_traefik_values) }}
+
+# 4. Installer ou mettre a jour seulement si necessaire
+- name: Installer ou mettre a jour Traefik {{ k8s_traefik_chart_version }}
+  ansible.builtin.command: >-
+    helm upgrade --install traefik traefik
+    --repo {{ k8s_traefik_chart_repo }}
+    --version {{ k8s_traefik_chart_version }}
+    --namespace {{ k8s_traefik_namespace }} --create-namespace
+    -f /etc/kubernetes/traefik-values.yaml
+    --wait --timeout 5m
+  environment:
+    KUBECONFIG: "{{ k8s_traefik_kubeconfig }}"
+  when: k8s_traefik_needs_update | bool
+  changed_when: true
