@@ -1,0 +1,27 @@
+# Source : le depot Git, relu toutes les minutes
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: {{ k8s_flux_repo_url }}
+  ref:
+    branch: {{ k8s_flux_branch }}
+  secretRef:
+    name: flux-system
+---
+# Application : le contenu du dossier gitops/kubeadm
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kubeadm-apps
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: {{ k8s_flux_path }}
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

@@ -32,3 +32,10 @@
   become: true
   roles:
     - k8s_traefik
+
+
+- name: Installer Flux (GitOps)
+  hosts: k8s_control_plane
+  become: true
+  roles:
+    - k8s_flux

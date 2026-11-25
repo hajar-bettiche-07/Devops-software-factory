@@ -1,0 +1,5 @@
+# Liste des manifestes appliques par Flux sur le cluster kubeadm
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - whoami.yaml

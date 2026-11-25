@@ -145,3 +145,9 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Résultat : 2 nœuds Ready (v1.36.7), INTERNAL-IP sur le réseau privé, tous les pods système Running ; playbook idempotent
 - Rôle `k8s_traefik` : Helm v4.2.2 (vérifié par sha256), chart Traefik 41.3.0 en NodePort (30080/30443), mise à jour seulement si la version ou les valeurs changent (idempotent)
 - Test : application whoami (2 replicas) publiée par un Ingress `whoami.local` ; requête OK via Traefik et répartition de charge entre les 2 pods
+
+## 2026-11-25 : GitOps avec Flux sur le cluster kubeadm
+- Rôle `k8s_flux` : CLI Flux v2.9.4 (checksum vérifié), contrôleurs installés seulement si absents ou autre version, synchronisation GitRepository + Kustomization
+- Accès au dépôt privé par une deploy key SSH en lecture seule, limitée à ce dépôt (moindre privilège) ; clé privée jamais dans Git
+- Dossier `gitops/kubeadm/` : la démo whoami est maintenant déployée par Flux (plus de kubectl apply manuel)
+- Preuve de sécurité : sans la deploy key, Flux est refusé par GitHub (unable to authenticate)
