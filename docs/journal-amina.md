@@ -143,3 +143,5 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - ansible-lint : Passed (profil production) ; playbook idempotent (changed=0 au 2e passage)
 - Rôles `k8s_control_plane` (kubeadm init, kubeconfig, Flannel v0.28.9 forcé sur enp0s8, jeton de jonction 1 h) et `k8s_worker` (kubeadm join)
 - Résultat : 2 nœuds Ready (v1.36.7), INTERNAL-IP sur le réseau privé, tous les pods système Running ; playbook idempotent
+- Rôle `k8s_traefik` : Helm v4.2.2 (vérifié par sha256), chart Traefik 41.3.0 en NodePort (30080/30443), mise à jour seulement si la version ou les valeurs changent (idempotent)
+- Test : application whoami (2 replicas) publiée par un Ingress `whoami.local` ; requête OK via Traefik et répartition de charge entre les 2 pods

@@ -1,0 +1,26 @@
+---
+k8s_traefik_kubeconfig: /etc/kubernetes/admin.conf
+
+# Helm (gestionnaire de paquets Kubernetes), version figee
+k8s_traefik_helm_version: "v4.2.2"
+k8s_traefik_helm_url: "https://get.helm.sh/helm-{{ k8s_traefik_helm_version }}-linux-amd64.tar.gz"
+
+# Chart Traefik officiel, version figee
+k8s_traefik_chart_repo: "https://traefik.github.io/charts"
+k8s_traefik_chart_version: "41.3.0"
+k8s_traefik_namespace: traefik
+
+# Valeurs du chart : NodePort car pas de LoadBalancer sous VirtualBox
+k8s_traefik_values:
+  deployment:
+    replicas: 1
+  service:
+    type: NodePort
+  ports:
+    web:
+      nodePort: 30080
+    websecure:
+      nodePort: 30443
+  ingressClass:
+    enabled: true
+    isDefaultClass: true

@@ -26,3 +26,9 @@
       environment:
         KUBECONFIG: /etc/kubernetes/admin.conf
       changed_when: false
+
+- name: Installer l'Ingress Controller Traefik
+  hosts: k8s_control_plane
+  become: true
+  roles:
+    - k8s_traefik
