@@ -1,0 +1,5 @@
+---
+# Apache JMeter, version figee, verifiee par somme sha512
+jmeter_version: "5.6.3"
+jmeter_url: "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-{{ jmeter_version }}.tgz"
+jmeter_install_dir: /opt

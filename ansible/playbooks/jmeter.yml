@@ -1,0 +1,6 @@
+---
+- name: Installer JMeter sur ansible-control
+  hosts: control
+  become: true
+  roles:
+    - jmeter
