@@ -162,3 +162,13 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Correction dans le rôle `k8s_node` : netplan `dhcp4-overrides: use-domains: false` sur la carte NAT ; cluster indépendant du réseau d'accueil
 - Démo GitOps : `replicas: 2 → 3` dans Git (PR fusionnée) → Flux applique le commit, 3e pod créé sans kubectl
 - Démo auto-réparation : `kubectl scale --replicas=1` à la main → Flux détecte la dérive et revient à 3 pods
+
+## 2026-11-26 : Blue/green avec Flagger + tests de charge JMeter
+- Flagger 1.45.0 et loadtester 0.39.0 installés par Flux (HelmRelease), fournisseur `kubernetes` (blue/green natif ; Traefik n'est supporté que pour le canary)
+- whoami en blue/green : ressource `Canary`, test d'acceptation (pre-rollout) + test de charge `hey` (rollout), 4 analyses de 30 s, retour arrière après 2 échecs
+- JMeter 5.6.3 installé par le rôle Ansible `jmeter` ; plan `tests/jmeter/bluegreen-whoami.jmx` (5 utilisateurs en continu via Traefik)
+- Bascule 1 (blue → green) : 6 600 requêtes, 2 erreurs 502 à la seconde de la promotion
+- Analyse : l'ancien pod s'arrêtait avant d'être retiré des listes de Traefik/kube-proxy
+- Correctif : `preStop sleep 5 s` (arrêt gracieux)
+- Bascule 2 (green → blue) : 9 426 requêtes, **0 erreur** → déploiement sans interruption de service
+- Preuves : `docs/preuves/jmeter/` (résultats .jtl + rapports HTML avant/après)
