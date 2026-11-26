@@ -94,3 +94,29 @@
   changed_when: >-
     'created' in k8s_flux_sync.stdout or
     'configured' in k8s_flux_sync.stdout
+
+# 5. SOPS : cle du cluster pour que Flux dechiffre les secrets
+- name: Copier la cle age du cluster
+  ansible.builtin.copy:
+    src: "{{ k8s_flux_sops_key_src }}"
+    dest: "{{ k8s_flux_sops_key_dest }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Verifier si le secret sops-age existe
+  ansible.builtin.command: kubectl get secret sops-age -n flux-system
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  register: k8s_flux_sops_secret
+  changed_when: false
+  failed_when: false
+
+- name: Creer le secret sops-age (dechiffrement par Flux)
+  ansible.builtin.command: >-
+    kubectl create secret generic sops-age -n flux-system
+    --from-file=age.agekey={{ k8s_flux_sops_key_dest }}
+  environment:
+    KUBECONFIG: "{{ k8s_flux_kubeconfig }}"
+  when: k8s_flux_sops_secret.rc != 0
+  changed_when: true

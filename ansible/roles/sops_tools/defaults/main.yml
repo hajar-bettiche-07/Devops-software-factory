@@ -1,0 +1,4 @@
+---
+# SOPS (chiffrement des secrets), version figee, verifiee par checksum
+sops_tools_version: "3.13.3"
+sops_tools_release_url: "https://github.com/getsops/sops/releases/download/v{{ sops_tools_version }}"

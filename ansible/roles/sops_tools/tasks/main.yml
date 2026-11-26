@@ -1,0 +1,16 @@
+---
+- name: Installer age (cles de chiffrement)
+  ansible.builtin.apt:
+    name: age
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Installer SOPS {{ sops_tools_version }}
+  ansible.builtin.get_url:
+    url: "{{ sops_tools_release_url }}/sops-v{{ sops_tools_version }}.linux.amd64"
+    dest: /usr/local/bin/sops
+    checksum: "sha256:{{ sops_tools_release_url }}/sops-v{{ sops_tools_version }}.checksums.txt"
+    owner: root
+    group: root
+    mode: "0755"
