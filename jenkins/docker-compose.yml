@@ -12,7 +12,10 @@ services:
       - jenkins_home:/var/jenkins_home
 
   agent:
-    image: jenkins/inbound-agent:jdk21
+    image: jenkins-agent-factory:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
     container_name: jenkins-agent-01
     restart: unless-stopped
     depends_on:
