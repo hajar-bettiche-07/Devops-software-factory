@@ -1,8 +1,9 @@
 # Regles SOPS : quels fichiers chiffrer, quelles valeurs, pour qui.
 # Destinataires (cles PUBLIQUES age) :
 #   - Amina           : age1vzkv98r03mt90f3qgcdacwtklcdmkcrkja094ek88mr9af0vrcjq2nry9x
+#   - Hajar           : age1ytz3800lrv89efet29phgn2jge96g59dvn9gzacf28xqqnmruvsqwdfe82
 #   - Cluster kubeadm : age1y2rxhqmjky4u6s90fxx5rk69d2fcey4tj5qet3hm700d6fkvke0qs0p09s
 creation_rules:
   - path_regex: gitops/.*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1vzkv98r03mt90f3qgcdacwtklcdmkcrkja094ek88mr9af0vrcjq2nry9x,age1y2rxhqmjky4u6s90fxx5rk69d2fcey4tj5qet3hm700d6fkvke0qs0p09s
+    age: age1vzkv98r03mt90f3qgcdacwtklcdmkcrkja094ek88mr9af0vrcjq2nry9x,age1ytz3800lrv89efet29phgn2jge96g59dvn9gzacf28xqqnmruvsqwdfe82,age1y2rxhqmjky4u6s90fxx5rk69d2fcey4tj5qet3hm700d6fkvke0qs0p09s
