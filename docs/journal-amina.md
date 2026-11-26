@@ -172,3 +172,13 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Correctif : `preStop sleep 5 s` (arrêt gracieux)
 - Bascule 2 (green → blue) : 9 426 requêtes, **0 erreur** → déploiement sans interruption de service
 - Preuves : `docs/preuves/jmeter/` (résultats .jtl + rapports HTML avant/après)
+
+
+
+## 2026-11-26 : SOPS (avec Hajar)
+- Rôle Ansible `sops_tools` : SOPS 3.13.3 (checksum vérifié) + age sur ansible-control
+- 3 clés age : Amina, Hajar, cluster kubeadm ; clés privées jamais dans Git (`~/.config/sops/age/`, `%APPDATA%\sops\age\`)
+- `.sops.yaml` : chiffrement automatique des fichiers `gitops/*.sops.yaml`, uniquement les valeurs `data`/`stringData`
+- Flux : secret `sops-age` créé par le rôle `k8s_flux`, `decryption: provider: sops` dans la Kustomization
+- Démo : `demo-secret.sops.yaml` chiffré dans Git (illisible sur GitHub), déchiffré par Flux dans le cluster
+- Ajout de Hajar par `sops updatekeys` (sans partage de clé privée) ; Hajar déchiffre depuis son PC
