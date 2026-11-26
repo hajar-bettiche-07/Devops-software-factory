@@ -35,3 +35,6 @@ secrets/
 *.vdi
 *.ova
 EOF
+
+# Journaux d'execution JMeter
+jmeter.log

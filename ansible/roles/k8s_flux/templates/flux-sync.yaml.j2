@@ -25,3 +25,9 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
+      # Dechiffre les fichiers SOPS avec la cle age du cluster
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+

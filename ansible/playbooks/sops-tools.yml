@@ -1,0 +1,6 @@
+---
+- name: Installer SOPS et age sur ansible-control
+  hosts: control
+  become: true
+  roles:
+    - sops_tools

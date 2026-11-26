@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - flagger
   - whoami.yaml
+  - demo-secret.sops.yaml

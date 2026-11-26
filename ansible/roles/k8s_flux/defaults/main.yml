@@ -14,3 +14,7 @@ k8s_flux_path: "./gitops/kubeadm"
 # Cle privee de la deploy key : reste sur ansible-control, jamais dans Git
 k8s_flux_deploy_key_src: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/flux_deploy_key"
 k8s_flux_deploy_key_dest: /etc/kubernetes/flux-deploy-key
+
+# Cle age PRIVEE du cluster (dechiffrement SOPS) : reste sur ansible-control, jamais dans Git
+k8s_flux_sops_key_src: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sops/age/kubeadm-cluster.agekey"
+k8s_flux_sops_key_dest: /etc/kubernetes/sops-age.agekey
