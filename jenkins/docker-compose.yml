@@ -11,5 +11,19 @@ services:
     volumes:
       - jenkins_home:/var/jenkins_home
 
+  agent:
+    image: jenkins/inbound-agent:jdk21
+    container_name: jenkins-agent-01
+    restart: unless-stopped
+    depends_on:
+      - jenkins
+    mem_limit: 512m
+    environment:
+      JENKINS_URL: http://jenkins:8080
+      JENKINS_SECRET: ${JENKINS_SECRET:?Secret required}
+      JENKINS_AGENT_NAME: agent-docker-01
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+
 volumes:
   jenkins_home:
