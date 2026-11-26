@@ -182,3 +182,12 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Flux : secret `sops-age` créé par le rôle `k8s_flux`, `decryption: provider: sops` dans la Kustomization
 - Démo : `demo-secret.sops.yaml` chiffré dans Git (illisible sur GitHub), déchiffré par Flux dans le cluster
 - Ajout de Hajar par `sops updatekeys` (sans partage de clé privée) ; Hajar déchiffre depuis son PC
+
+
+
+## 2026-11-26 : Finalisation du template Proxmox 9000 (pour Hajar)
+- Diagnostic : cloud-init désactivé, sudo avec mot de passe, compte ubuntu sans mot de passe (NP), fichiers de l'installateur bloquant le réseau cloud-init, IP 192.168.56.20 figée
+- Corrections sans GRUB via l'agent QEMU (`qm guest exec`) : cloud-init réactivé, sudoers NOPASSWD, compte verrouillé (clé SSH uniquement), nettoyage (machine-id, clés SSH hôte, cache apt)
+- Proxmox : ISOs retirées, lecteur cloud-init (ide2), boot scsi0, `qm template 9000`
+- Test : clone lié 9100 en 192.168.56.30 → cloud-init done, SSH par clé, sudo, DNS, HTTPS et apt OK ; clone supprimé
+- Reste (Hajar) : pousser les fichiers Packer et y reporter les corrections
