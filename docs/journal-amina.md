@@ -151,3 +151,12 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Accès au dépôt privé par une deploy key SSH en lecture seule, limitée à ce dépôt (moindre privilège) ; clé privée jamais dans Git
 - Dossier `gitops/kubeadm/` : la démo whoami est maintenant déployée par Flux (plus de kubectl apply manuel)
 - Preuve de sécurité : sans la deploy key, Flux est refusé par GitHub (unable to authenticate)
+
+
+
+## 2026-11-26 : Flux opérationnel + correction DNS
+- Deploy key ajoutée par Hajar (lecture seule) ; Flux synchronise `gitops/kubeadm` : source et kustomization READY
+- Incident : depuis le réseau de l'école, Flux résolvait github.com vers 195.154.179.210
+- Diagnostic couche par couche : réseau OK, DNS du nœud OK, mais le pod avait `search ... access.network` et `ndots:5` → `github.com.access.network` résolu par le portail du réseau (wildcard)
+- Cause : le DHCP NAT de VirtualBox transmet le domaine du réseau du PC (enp0s3)
+- Correction dans le rôle `k8s_node` : netplan `dhcp4-overrides: use-domains: false` sur la carte NAT ; cluster indépendant du réseau d'accueil

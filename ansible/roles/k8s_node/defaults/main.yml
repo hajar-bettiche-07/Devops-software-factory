@@ -10,3 +10,7 @@ k8s_node_packages:
   - kubelet
   - kubeadm
   - kubectl
+
+
+# Carte NAT VirtualBox : on ignore le domaine de recherche fourni par son DHCP
+k8s_node_nat_iface: enp0s3
