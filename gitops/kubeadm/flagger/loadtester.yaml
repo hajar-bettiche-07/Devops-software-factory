@@ -1,0 +1,16 @@
+# Loadtester : execute les tests d'acceptation et de charge pendant l'analyse
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: loadtester
+  namespace: flagger-system
+spec:
+  interval: 1h
+  releaseName: loadtester
+  chart:
+    spec:
+      chart: loadtester
+      version: "0.x"
+      sourceRef:
+        kind: HelmRepository
+        name: flagger
