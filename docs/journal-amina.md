@@ -160,3 +160,5 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Diagnostic couche par couche : réseau OK, DNS du nœud OK, mais le pod avait `search ... access.network` et `ndots:5` → `github.com.access.network` résolu par le portail du réseau (wildcard)
 - Cause : le DHCP NAT de VirtualBox transmet le domaine du réseau du PC (enp0s3)
 - Correction dans le rôle `k8s_node` : netplan `dhcp4-overrides: use-domains: false` sur la carte NAT ; cluster indépendant du réseau d'accueil
+- Démo GitOps : `replicas: 2 → 3` dans Git (PR fusionnée) → Flux applique le commit, 3e pod créé sans kubectl
+- Démo auto-réparation : `kubectl scale --replicas=1` à la main → Flux détecte la dérive et revient à 3 pods
