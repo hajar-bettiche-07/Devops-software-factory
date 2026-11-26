@@ -29,6 +29,12 @@ spec:
               path: /health
               port: 80
             periodSeconds: 5
+          # Arret gracieux : le pod attend 5 s avant de s'arreter, le temps
+          # que Traefik et kube-proxy le retirent de leurs listes (0 erreur)
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
 ---
 # Blue/green : Flagger teste la nouvelle version, puis bascule 100 % du trafic
 apiVersion: flagger.app/v1beta1
