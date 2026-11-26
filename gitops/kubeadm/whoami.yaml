@@ -21,7 +21,7 @@ spec:
           env:
             # Nom affiche par l'application : permet de voir la bascule
             - name: WHOAMI_NAME
-              value: blue
+              value: green
           ports:
             - containerPort: 80
           readinessProbe:
