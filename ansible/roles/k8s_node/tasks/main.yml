@@ -11,6 +11,24 @@
     regexp: '^([^#].*\sswap\s.*)$'
     replace: '# \1'
 
+# DNS : le DHCP NAT de VirtualBox transmet le domaine du reseau du PC
+# (ex. access.network). Avec ndots:5 dans les pods, un domaine "wildcard"
+# detourne les noms externes (github.com -> github.com.access.network).
+- name: Ignorer le domaine de recherche DHCP de la carte NAT
+  ansible.builtin.copy:
+    dest: /etc/netplan/60-k8s-dns.yaml
+    content: |
+      network:
+        version: 2
+        ethernets:
+          {{ k8s_node_nat_iface }}:
+            dhcp4-overrides:
+              use-domains: false
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Appliquer netplan
+
 # 2. Noyau : modules et routage pour le reseau des pods
 - name: Charger les modules noyau au demarrage
   ansible.builtin.copy:
