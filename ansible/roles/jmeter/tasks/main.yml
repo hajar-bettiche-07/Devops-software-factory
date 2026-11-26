@@ -1,0 +1,28 @@
+---
+- name: Installer Java (prerequis de JMeter)
+  ansible.builtin.apt:
+    name: openjdk-21-jre-headless
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Telecharger JMeter {{ jmeter_version }}
+  ansible.builtin.get_url:
+    url: "{{ jmeter_url }}"
+    dest: "/tmp/apache-jmeter-{{ jmeter_version }}.tgz"
+    checksum: "sha512:{{ jmeter_url }}.sha512"
+    timeout: 120
+    mode: "0644"
+
+- name: Extraire JMeter
+  ansible.builtin.unarchive:
+    src: "/tmp/apache-jmeter-{{ jmeter_version }}.tgz"
+    dest: "{{ jmeter_install_dir }}"
+    remote_src: true
+    creates: "{{ jmeter_install_dir }}/apache-jmeter-{{ jmeter_version }}/bin/jmeter"
+
+- name: Rendre la commande jmeter disponible
+  ansible.builtin.file:
+    src: "{{ jmeter_install_dir }}/apache-jmeter-{{ jmeter_version }}/bin/jmeter"
+    dest: /usr/local/bin/jmeter
+    state: link
