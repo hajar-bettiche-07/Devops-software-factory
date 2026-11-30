@@ -103,7 +103,7 @@ source "proxmox-iso" "ubuntu" {
   ssh_host             = var.build_ip
   ssh_username         = "ubuntu"
   ssh_private_key_file = pathexpand("~/.ssh/packer_ed25519")
-  ssh_timeout          = "30m"
+  ssh_timeout          = "60m"
 }
 
 build {
