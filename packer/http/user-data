@@ -8,17 +8,24 @@ autoinstall:
   identity:
     hostname: ubuntu-template
     username: ubuntu
+    # Mot de passe inutilisable : connexion par cle SSH uniquement
+    # (le compte est verrouille en fin de build par Packer)
     password: "!"
 
   ssh:
     install-server: true
     allow-pw: false
+    # Cles de BUILD uniquement (Hajar + Amina) : supprimees en fin de build
     authorized-keys:
       - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOthMhMyY1DwNctaNknrsbxbKQbUoi++KwKZaCPbHt0V packer-proxmox
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJtwPsuzP14j9u6A5IS/oPdIJqZuIAXb1yosFUqAVcrn packer-amina
 
   storage:
     layout:
       name: direct
+
+  # IP fixe PENDANT LE BUILD seulement (doit correspondre a build_ip dans le .pkr.hcl).
+  # Supprimee en fin de build : les clones recoivent leur IP de cloud-init (Terraform).
   network:
     version: 2
     ethernets:
@@ -38,6 +45,11 @@ autoinstall:
     - qemu-guest-agent
     - cloud-init
     - curl
+
+  # sudo sans mot de passe pour ubuntu (necessaire a Packer puis a Ansible)
+  late-commands:
+    - "echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/90-ubuntu"
+    - "chmod 440 /target/etc/sudoers.d/90-ubuntu"
 
   updates: security
   shutdown: reboot

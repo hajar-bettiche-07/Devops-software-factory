@@ -1,0 +1,6 @@
+---
+- name: Installer Packer sur ansible-control
+  hosts: control
+  become: true
+  roles:
+    - packer_tools

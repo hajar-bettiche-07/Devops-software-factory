@@ -35,3 +35,6 @@ secrets/
 *.vdi
 *.ova
 EOF
+
+# Logs de build Packer
+packer/*.log
