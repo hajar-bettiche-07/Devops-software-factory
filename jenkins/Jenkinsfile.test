@@ -1,12 +1,30 @@
 pipeline {
     agent { label 'docker' }
+
     stages {
         stage('Test Agent') {
             steps {
+                sh 'echo "=== Agent ==="'
                 sh 'hostname'
                 sh 'whoami'
+            }
+        }
+
+        stage('Test Java') {
+            steps {
                 sh 'java -version'
-                sh 'echo "Jenkins agent operational"'
+            }
+        }
+
+        stage('Test Maven') {
+            steps {
+                sh 'mvn -version'
+            }
+        }
+
+        stage('Test Docker CLI') {
+            steps {
+                sh 'docker --version'
             }
         }
     }
