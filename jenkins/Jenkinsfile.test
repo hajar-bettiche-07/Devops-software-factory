@@ -27,5 +27,14 @@ pipeline {
                 sh 'docker --version'
             }
         }
+
+        stage('Test Docker Engine') {
+            steps {
+                sh 'echo "=== Docker Engine ==="'
+                sh 'docker info --format "{{.ServerVersion}}"'
+                sh 'docker ps'
+            }
+        }
     }
 }
+
