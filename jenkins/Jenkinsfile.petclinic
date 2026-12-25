@@ -1,0 +1,55 @@
+pipeline {
+    agent { label 'docker' }
+
+    options {
+        timestamps()
+        timeout(time: 45, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Checkout PetClinic') {
+            steps {
+                dir('spring-petclinic') {
+                    deleteDir()
+                    git branch: 'main',
+                        url: 'https://github.com/spring-projects/spring-petclinic.git'
+                }
+            }
+        }
+
+        stage('Verify Toolchain') {
+            steps {
+                dir('spring-petclinic') {
+                    sh 'java -version'
+                    sh './mvnw -version'
+                    sh 'docker --version'
+                    sh 'docker compose version'
+                    sh 'docker info --format "{{.ServerVersion}}"'
+                }
+            }
+        }
+
+        stage('Build and Test PetClinic') {
+            steps {
+                dir('spring-petclinic') {
+                    sh './mvnw -B -ntp clean verify'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit(
+                allowEmptyResults: true,
+                testResults: 'spring-petclinic/target/surefire-reports/*.xml'
+            )
+
+            archiveArtifacts(
+                allowEmptyArchive: true,
+                artifacts: 'spring-petclinic/target/*.jar',
+                fingerprint: true
+            )
+        }
+    }
+}
