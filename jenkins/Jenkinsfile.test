@@ -28,6 +28,12 @@ pipeline {
             }
         }
 
+        stage('Test Docker Compose') {
+            steps {
+                sh 'docker compose version'
+            }
+        }
+
         stage('Test Docker Engine') {
             steps {
                 sh 'echo "=== Docker Engine ==="'

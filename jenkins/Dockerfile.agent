@@ -2,8 +2,12 @@ FROM jenkins/inbound-agent:jdk21
 
 USER root
 
-RUN sed -i "s/http:/https:/g" /etc/apt/sources.list.d/debian.sources && apt-get update && \
-    apt-get install -y --no-install-recommends maven docker-cli && \
+RUN sed -i "s/http:/https:/g" /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        maven \
+        docker-cli \
+        docker-compose && \
     rm -rf /var/lib/apt/lists/*
 
 USER jenkins
