@@ -41,7 +41,7 @@ pipeline {
             steps {
                 dir('spring-petclinic') {
                     withSonarQubeEnv('SonarQube') {
-                        sh './mvnw -B -ntp sonar:sonar -Dsonar.projectKey=petclinic'
+                        sh './mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar -Dsonar.projectKey=petclinic'
                     }
                 }
             }
