@@ -108,10 +108,14 @@
     that: "'SystemdCgroup = false' in k8s_node_containerd_default.stdout"
     fail_msg: "Option SystemdCgroup introuvable dans la config containerd"
 
-- name: Configurer containerd (cgroup systemd)
+# config_path : vide par defaut dans containerd 2.x, les hosts.toml seraient ignores
+- name: Configurer containerd (cgroup systemd + registres prives)
   ansible.builtin.copy:
     dest: /etc/containerd/config.toml
-    content: "{{ k8s_node_containerd_default.stdout | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true') }}\n"
+    content: >
+      {{ k8s_node_containerd_default.stdout
+         | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true')
+         | replace("config_path = ''", "config_path = '/etc/containerd/certs.d'") }}
     owner: root
     group: root
     mode: "0644"
@@ -126,6 +130,29 @@
     owner: root
     group: root
     mode: "0644"
+
+# Registre Docker de Nexus (HTTP, sans TLS)
+- name: Creer les dossiers de configuration des registres prives
+  ansible.builtin.file:
+    path: "/etc/containerd/certs.d/{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ k8s_node_insecure_registries }}"
+
+- name: Declarer les registres prives en HTTP (sans TLS)
+  ansible.builtin.copy:
+    dest: "/etc/containerd/certs.d/{{ item }}/hosts.toml"
+    content: |
+      server = "http://{{ item }}"
+
+      [host."http://{{ item }}"]
+        capabilities = ["pull", "resolve"]
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ k8s_node_insecure_registries }}"
 
 - name: Demarrer et activer containerd
   ansible.builtin.systemd_service:
