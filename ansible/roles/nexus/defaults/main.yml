@@ -36,3 +36,6 @@ nexus_docker_http_port: 8082
 nexus_docker_role: docker-push
 nexus_jenkins_user: jenkins
 nexus_jenkins_password: ""
+nexus_pull_role: docker-pull
+nexus_k8s_pull_user: k8s-pull
+nexus_k8s_pull_password: ""
