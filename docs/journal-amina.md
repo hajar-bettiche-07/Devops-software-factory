@@ -191,3 +191,11 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Proxmox : ISOs retirées, lecteur cloud-init (ide2), boot scsi0, `qm template 9000`
 - Test : clone lié 9100 en 192.168.56.30 → cloud-init done, SSH par clé, sudo, DNS, HTTPS et apt OK ; clone supprimé
 - Reste (Hajar) : pousser les fichiers Packer et y reporter les corrections
+
+## 2026-12-28 : Registre Docker Nexus pour le pipeline
+- Configuration de Nexus par son API REST, pilotée par Ansible (rôle `nexus`, tâches `configure.yml`, activées par `nexus_configure`) : mot de passe admin initial remplacé, licence Community Edition acceptée, realm `DockerToken`, dépôt `docker-hosted` (HTTP, port 8082), rôle `docker-push` et compte `jenkins`
+- Secrets : mots de passe générés au hasard, chiffrés avec ansible-vault (`group_vars/nexus/vault.yml`) ; mot de passe du vault hors du dépôt
+- Tests : sans identifiants → 401, avec `jenkins` → 200 ; image publiée avec skopeo (`demo/whoami:v1.11.0`) ; playbook idempotent
+- Cluster kubeadm : `config_path` de containerd (vide par défaut en 2.x) réglé sur `/etc/containerd/certs.d`, et `hosts.toml` HTTP pour le registre → un pod télécharge son image depuis Nexus (`Successfully pulled image`)
+- Incident 1 : carte réseau e1000 du worker bloquée (`Tx Unit Hang`) après reprise d'un état sauvegardé → reset de la VM
+- Incident 2 : Nexus relancé automatiquement par needrestart après des mises à jour de sécurité → exclusion de Nexus dans needrestart
