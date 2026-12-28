@@ -36,5 +36,14 @@ secrets/
 *.ova
 EOF
 
+<<<<<<< HEAD
 # Logs de build Packer
 packer/*.log
+=======
+# Terraform local files
+terraform/tfplan
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+terraform/*.tfvars.json
+>>>>>>> 7dbdc68 (feat(terraform): manage Site B k3s test VM)
