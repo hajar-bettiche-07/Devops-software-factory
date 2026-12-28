@@ -26,3 +26,13 @@ nexus_http_port: 8081
 # Memoire de la JVM (a adapter a la RAM de la VM)
 nexus_heap: "1536m"
 nexus_direct_memory: "1024m"
+
+# Configuration par l'API REST (desactivee par defaut : Molecule n'en a pas besoin)
+nexus_configure: false
+nexus_api_url: "http://127.0.0.1:8081/service/rest"
+nexus_admin_password: ""
+nexus_docker_repo: docker-hosted
+nexus_docker_http_port: 8082
+nexus_docker_role: docker-push
+nexus_jenkins_user: jenkins
+nexus_jenkins_password: ""

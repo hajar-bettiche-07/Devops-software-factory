@@ -14,3 +14,7 @@ k8s_node_packages:
 
 # Carte NAT VirtualBox : on ignore le domaine de recherche fourni par son DHCP
 k8s_node_nat_iface: enp0s3
+
+# Registres prives en HTTP (sans TLS) : le registre Docker de Nexus
+k8s_node_insecure_registries:
+  - 192.168.60.12:8082

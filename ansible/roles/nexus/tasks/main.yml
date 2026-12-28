@@ -112,3 +112,18 @@
   until: nexus_health.status == 200
   retries: 36
   delay: 10
+
+- name: Configurer Nexus (licence, realm Docker, depot, compte jenkins)
+  ansible.builtin.include_tasks: configure.yml
+  when: nexus_configure | bool
+
+- name: Ne pas redemarrer Nexus automatiquement apres une mise a jour (needrestart)
+  ansible.builtin.copy:
+    dest: /etc/needrestart/conf.d/90-nexus.conf
+    content: |
+      # Mises a jour de securite conservees, mais Nexus n'est pas relance automatiquement :
+      # un redemarrage de 2 a 4 min coupe le registre Docker (deploiements en echec).
+      $nrconf{override_rc}{qr(^nexus\.service$)} = 0;
+    owner: root
+    group: root
+    mode: "0644"

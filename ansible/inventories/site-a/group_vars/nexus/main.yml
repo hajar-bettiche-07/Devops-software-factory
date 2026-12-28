@@ -1,0 +1,5 @@
+---
+# Configuration de Nexus par l'API (realm Docker, depot, compte jenkins)
+nexus_configure: true
+nexus_admin_password: "{{ vault_nexus_admin_password }}"
+nexus_jenkins_password: "{{ vault_nexus_jenkins_password }}"
