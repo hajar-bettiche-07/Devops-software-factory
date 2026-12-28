@@ -112,3 +112,7 @@
   until: nexus_health.status == 200
   retries: 36
   delay: 10
+
+- name: Configurer Nexus (licence, realm Docker, depot, compte jenkins)
+  ansible.builtin.include_tasks: configure.yml
+  when: nexus_configure | bool

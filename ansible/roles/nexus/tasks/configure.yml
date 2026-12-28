@@ -1,0 +1,181 @@
+---
+# Configuration de Nexus par son API REST, idempotente (lecture puis creation si absent)
+- name: Verifier que les mots de passe sont fournis
+  ansible.builtin.assert:
+    that:
+      - nexus_admin_password | length >= 12
+      - nexus_jenkins_password | length >= 12
+    fail_msg: "Mots de passe Nexus manquants (inventories/site-a/group_vars/nexus/vault.yml)"
+    quiet: true
+
+# 1. Mot de passe admin : remplacer le mot de passe initial (une seule fois)
+- name: Chercher le mot de passe admin initial
+  ansible.builtin.stat:
+    path: "{{ nexus_data_dir }}/admin.password"
+  register: nexus_initial_password_file
+
+- name: Lire le mot de passe admin initial
+  ansible.builtin.slurp:
+    src: "{{ nexus_data_dir }}/admin.password"
+  register: nexus_initial_password
+  when: nexus_initial_password_file.stat.exists
+  no_log: true
+
+- name: Remplacer le mot de passe admin initial
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/users/admin/change-password"
+    method: PUT
+    url_username: admin
+    url_password: "{{ nexus_initial_password.content | b64decode | trim }}"
+    force_basic_auth: true
+    headers:
+      Content-Type: text/plain
+    body: "{{ nexus_admin_password }}"
+    status_code: 204
+  when: nexus_initial_password_file.stat.exists
+  changed_when: true
+  no_log: true
+
+- name: Supprimer le fichier du mot de passe initial
+  ansible.builtin.file:
+    path: "{{ nexus_data_dir }}/admin.password"
+    state: absent
+
+# 2. Licence Community Edition
+- name: Lire l'etat de la licence
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/system/eula"
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    status_code: [200, 404]
+  register: nexus_eula
+
+- name: Accepter la licence Community Edition
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/system/eula"
+    method: POST
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      accepted: true
+      disclaimer: "{{ nexus_eula.json.disclaimer }}"
+    status_code: [200, 204]
+  when: nexus_eula.status == 200 and not (nexus_eula.json.accepted | bool)
+  changed_when: true
+
+# 3. Realm Docker (necessaire a docker login)
+- name: Lire les realms actifs
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/realms/active"
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+  register: nexus_realms
+
+- name: Activer le realm Docker Bearer Token
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/realms/active"
+    method: PUT
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body: "{{ (nexus_realms.json + ['DockerToken']) | unique }}"
+    status_code: 204
+  when: "'DockerToken' not in nexus_realms.json"
+  changed_when: true
+
+# 4. Depot Docker heberge
+- name: Chercher le depot Docker
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/repositories/docker/hosted/{{ nexus_docker_repo }}"
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    status_code: [200, 404]
+  register: nexus_docker_repo_state
+
+- name: Creer le depot Docker {{ nexus_docker_repo }}
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/repositories/docker/hosted"
+    method: POST
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      name: "{{ nexus_docker_repo }}"
+      online: true
+      storage:
+        blobStoreName: default
+        strictContentTypeValidation: true
+        writePolicy: allow
+      docker:
+        v1Enabled: false
+        forceBasicAuth: true
+        httpPort: "{{ nexus_docker_http_port }}"
+    status_code: 201
+  when: nexus_docker_repo_state.status == 404
+  changed_when: true
+
+# 5. Role et compte jenkins (droits limites au depot Docker)
+- name: Chercher le role {{ nexus_docker_role }}
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/roles/{{ nexus_docker_role }}"
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    status_code: [200, 404]
+  register: nexus_role_state
+
+- name: Creer le role {{ nexus_docker_role }}
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/roles"
+    method: POST
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      id: "{{ nexus_docker_role }}"
+      name: "{{ nexus_docker_role }}"
+      description: "Lecture et publication sur le depot {{ nexus_docker_repo }}"
+      privileges:
+        - "nx-repository-view-docker-{{ nexus_docker_repo }}-*"
+      roles: []
+    status_code: 200
+  when: nexus_role_state.status == 404
+  changed_when: true
+
+- name: Chercher le compte {{ nexus_jenkins_user }}
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/users?userId={{ nexus_jenkins_user }}"
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+  register: nexus_user_state
+
+- name: Creer le compte {{ nexus_jenkins_user }}
+  ansible.builtin.uri:
+    url: "{{ nexus_api_url }}/v1/security/users"
+    method: POST
+    url_username: admin
+    url_password: "{{ nexus_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      userId: "{{ nexus_jenkins_user }}"
+      firstName: Jenkins
+      lastName: CI
+      emailAddress: jenkins@usine-logicielle.local
+      password: "{{ nexus_jenkins_password }}"
+      status: active
+      roles:
+        - "{{ nexus_docker_role }}"
+    status_code: 200
+  when: nexus_user_state.json | selectattr('userId', 'equalto', nexus_jenkins_user) | list | length == 0
+  changed_when: true
+  no_log: true
