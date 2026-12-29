@@ -64,6 +64,35 @@ pipeline {
                 }
             }
         }
+        stage('Push Docker Image to Nexus') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-docker-credentials',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        set +x
+
+                        REGISTRY="192.168.60.12:8082"
+                        IMAGE="petclinic:${BUILD_NUMBER}"
+                        REMOTE_IMAGE="${REGISTRY}/petclinic:${BUILD_NUMBER}"
+
+                        trap 'docker logout "$REGISTRY" >/dev/null 2>&1 || true' EXIT
+
+                        printf '%s' "$NEXUS_PASSWORD" | docker login "$REGISTRY" \
+                            --username "$NEXUS_USER" \
+                            --password-stdin
+
+                        docker tag "$IMAGE" "$REMOTE_IMAGE"
+                        docker push "$REMOTE_IMAGE"
+                    '''
+                }
+            }
+        }
     }
 
     post {
