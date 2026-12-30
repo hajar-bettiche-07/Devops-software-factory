@@ -1,0 +1,42 @@
+# Identifiants de pull Nexus (compte k8s-pull, lecture seule), chiffres avec SOPS
+apiVersion: v1
+kind: Secret
+metadata:
+    name: nexus-pull
+    namespace: petclinic
+type: kubernetes.io/dockerconfigjson
+stringData:
+    .dockerconfigjson: ENC[AES256_GCM,data:ohN+pFULWVkGF8ep33AmjpjBwfg1Qq6aYVGyJaxuARA9I9AD1d9MTBw/Kr6UtxHUwPrFwvrjEkqDnKG80wfHdjqwObqyokuO91iyyRn9RnkSP1nrKbWg1oB1L4sRPWL5yOMOR9UlQPBk7m3V2ECMONnzbOLTgLi8UGmSO0yenVKn66AYVcsDD0w1bte8c8LtAFWb4CAVMhs1Dig=,iv:wOqIVPHymf2aECNTNSwrQnnzsMTTa4OSJm0sWvo3kuY=,tag:7xSIj62ysdn4N85mx18p5A==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzd3dWaWZNcFJKTmxKVDVI
+            SklrcWdMRDV2RUdrUGNKbFFCUWpwM3pGUmg0CmU5NCtoeXM4WkRKZ21QNkgvUDN3
+            RlJmOFd0MWszM1I2Sy9MMTNDaFl3emMKLS0tIGZ2eGZSQkpXQ2FQSjVLK29pMXl5
+            UlE4ZWl4N0k2RVlrTnJQN2VlbTFPNDAKRfF9AuLd8EmEcI1HcBd2dDN9fQLheM5Q
+            7MdvRAQ1MrV5EyC9HpR8uUUL5Kjm57qMe8NJBXCDWhL56iMfCAbLXQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vzkv98r03mt90f3qgcdacwtklcdmkcrkja094ek88mr9af0vrcjq2nry9x
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqeitsbGJ4Mzhjd1RYb3By
+            R21iZlFhRGI2WHY0SHJsSlBaZU1RRTZmcEZVCjE5VFVKaEZXQXJUZVhkTTVvYXRC
+            dVR0aTlVSm5vaTg3NFcvVXNMYWF4VkkKLS0tIGUwNGNsdDZtQjBiMEo1VGRXckZU
+            ekE4OWpLcGJycUcvSVl2VzNvdERWbDQKNBlf72ugCVX9C3So0cSZhRGuzuAn4Pb6
+            UPyuvAomhkP7sAq//aieGDLBY/grLPBoLxfW3LPi3zYIO12334JYRA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ytz3800lrv89efet29phgn2jge96g59dvn9gzacf28xqqnmruvsqwdfe82
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWMWZCdjJPVjZ0QVZWTERq
+            UEY0U2h6Z282a0drRU96QTk5eEpJcHNBMldNCmVzdzRYd0hKdUdkVlEwVlpGL1Ja
+            U2I4OXdwTkFWTmtBRTN6RGFXUHlKS1kKLS0tIGVDdjFGd2dkdkNiQ1Rud0h1bFdr
+            Wll1TGtVZHpjczA5TFRnMTl2REZYUEEKuZED8kW9FJGvkJvy2gNhGxRhcStssuQ7
+            v37DysPGYCGCj+PltPepPiwpSPqUa+Sx4lkr7qwraWnjLSXSo1YchA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1y2rxhqmjky4u6s90fxx5rk69d2fcey4tj5qet3hm700d6fkvke0qs0p09s
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-30T23:05:10Z"
+    mac: ENC[AES256_GCM,data:Hq/40QS2AWhRD8aZlTwAEjjLKp3Na8PG5RWZz2rHI37bmVdGvyvQCFz6+IPqNd3A9uhhR09t+fWAddQjFBseQ1b6y8v+71QF1CbezIlZtYLw7VD5WiRPCMUg51tk1oPgDHxhUkpd8vk4eNGwpXWklgnfVJ+VqYzE6RpUrsGu3Uo=,iv:pT/UvDAHOgkzU+AHsEJuk0TzZ7StSnHx0b9e+8qBBlY=,tag:Fxiu8TeUiA32fJStBSm76A==,type:str]
+    version: 3.13.3

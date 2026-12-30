@@ -1,0 +1,7 @@
+# PetClinic : namespace, identifiants de pull Nexus (SOPS) et deploiement blue/green
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - nexus-pull.sops.yaml
+  - petclinic.yaml
