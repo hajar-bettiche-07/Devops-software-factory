@@ -3,3 +3,4 @@
 nexus_configure: true
 nexus_admin_password: "{{ vault_nexus_admin_password }}"
 nexus_jenkins_password: "{{ vault_nexus_jenkins_password }}"
+nexus_k8s_pull_password: "{{ vault_nexus_k8s_pull_password }}"

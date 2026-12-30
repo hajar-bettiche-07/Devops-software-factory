@@ -199,3 +199,24 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 - Cluster kubeadm : `config_path` de containerd (vide par défaut en 2.x) réglé sur `/etc/containerd/certs.d`, et `hosts.toml` HTTP pour le registre → un pod télécharge son image depuis Nexus (`Successfully pulled image`)
 - Incident 1 : carte réseau e1000 du worker bloquée (`Tx Unit Hang`) après reprise d'un état sauvegardé → reset de la VM
 - Incident 2 : Nexus relancé automatiquement par needrestart après des mises à jour de sécurité → exclusion de Nexus dans needrestart
+
+## 2026-12-30 — Intégration Jenkins → Nexus : diagnostic et compte k8s-pull
+
+**Contexte :** premier push de l'image PetClinic depuis le Jenkins de Hajar (site B) vers Nexus (site A).
+
+**Incidents et diagnostic :**
+- Route Tailscale du site A annoncée mais pas approuvée (`PrimaryRoutes = None`) → approuvée par Hajar, administratrice du tailnet.
+- Push en HTTP 500 sur des couches de 40 à 60 Mo : disque, blob store, mémoire et service OK. `request.log` montre environ 3 minutes par requête, et `tailscale ping` affiche `via DERP(mad)` → relais lent, pas de connexion directe (double NAT VirtualBox + box).
+- Build #6 SUCCESS sans image dans Nexus : aucun PUT dans `request.log` → le push n'a jamais atteint Nexus.
+- Build #7 en 401 : realm DockerToken actif, compte jenkins actif avec le privilège `nx-repository-view-docker-docker-hosted-*`, login de référence en 200 → la valeur du credential Jenkins était différente.
+
+**Changements (branche `feature/nexus-k8s-pull`) :**
+- Rôle Nexus `docker-pull` (privilèges `read` et `browse`) et compte `k8s-pull` pour Kubernetes : pull 200, push refusé en 403.
+- Rotation du mot de passe jenkins (il était apparu en partie sur une capture), régénéré avec `openssl rand` et stocké dans ansible-vault.
+- Rotation idempotente : Ansible teste la connexion au registre et ne change le mot de passe que s'il reçoit 401. Premier passage `changed=3`, second passage `changed=0`.
+
+**Validé :** pull de `petclinic:4` depuis k8s-worker-01 en 8 s, application démarrée en 11 s, `/actuator/health` → UP (groupes liveness et readiness).
+
+**Leçons :**
+- Un build SUCCESS ne prouve pas la livraison : vérifier côté destination.
+- Ne jamais faire de capture de la sortie de `ansible-vault view`.
