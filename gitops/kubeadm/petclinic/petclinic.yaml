@@ -1,0 +1,107 @@
+# Spring PetClinic, image construite par Jenkins (site B) et stockee dans Nexus (site A).
+# Deploiement blue/green par Flagger, sur le meme modele que whoami :
+# pas de Service (Flagger cree petclinic, petclinic-primary et petclinic-canary)
+# et pas de replicas (Flagger gere le nombre de pods).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: petclinic
+  namespace: petclinic
+spec:
+  selector:
+    matchLabels:
+      app: petclinic
+  template:
+    metadata:
+      labels:
+        app: petclinic
+    spec:
+      # Compte Nexus en lecture seule (k8s-pull), secret chiffre avec SOPS
+      imagePullSecrets:
+        - name: nexus-pull
+      containers:
+        - name: petclinic
+          # Tag mis a jour par Jenkins a chaque build
+          image: 192.168.60.12:8082/petclinic:4
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 768Mi
+          # Sondes Spring Boot Actuator (groupes readiness et liveness)
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          # Arret gracieux : 5 s pour etre retire de Traefik et kube-proxy
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+---
+# Blue/green : Flagger teste la nouvelle version, puis bascule 100 % du trafic
+apiVersion: flagger.app/v1beta1
+kind: Canary
+metadata:
+  name: petclinic
+  namespace: petclinic
+spec:
+  provider: kubernetes
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: petclinic
+  # Java demarre plus lentement que whoami
+  progressDeadlineSeconds: 300
+  service:
+    port: 80
+    targetPort: 8080
+  analysis:
+    # 4 verifications toutes les 30 s ; 2 echecs = retour arriere automatique
+    interval: 30s
+    iterations: 4
+    threshold: 2
+    webhooks:
+      - name: test-acceptation
+        type: pre-rollout
+        url: http://loadtester.flagger-system/
+        timeout: 30s
+        metadata:
+          type: bash
+          cmd: "curl -sf http://petclinic-canary.petclinic/actuator/health | grep -q UP"
+      - name: test-charge
+        type: rollout
+        url: http://loadtester.flagger-system/
+        timeout: 15s
+        metadata:
+          cmd: "hey -z 20s -q 10 -c 2 http://petclinic-canary.petclinic/"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: petclinic
+  namespace: petclinic
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: petclinic.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: petclinic
+                port:
+                  number: 80
