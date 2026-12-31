@@ -1,0 +1,156 @@
+
+pipeline {
+    agent { label 'docker' }
+
+    options {
+        timestamps()
+        timeout(time: 45, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Checkout PetClinic') {
+            steps {
+                dir('spring-petclinic') {
+                    deleteDir()
+                    git branch: 'main',
+                        url: 'https://github.com/spring-projects/spring-petclinic.git'
+                }
+            }
+        }
+
+        stage('Verify Toolchain') {
+            steps {
+                dir('spring-petclinic') {
+                    sh 'java -version'
+                    sh './mvnw -version'
+                    sh 'docker --version'
+                    sh 'docker compose version'
+                    sh 'docker info --format "{{.ServerVersion}}"'
+                }
+            }
+        }
+
+        stage('Build and Test PetClinic') {
+            steps {
+                dir('spring-petclinic') {
+                    sh './mvnw -B -ntp clean verify'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                dir('spring-petclinic') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh './mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar -Dsonar.projectKey=petclinic'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'cp jenkins/Dockerfile.petclinic spring-petclinic/Dockerfile'
+                dir('spring-petclinic') {
+                    sh 'docker build -t petclinic:${BUILD_NUMBER} .'
+                    sh 'docker images petclinic:${BUILD_NUMBER}'
+                }
+            }
+        }
+
+        stage('Push Docker Image to Nexus') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-docker-credentials',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        set +x
+
+                        REGISTRY="192.168.60.12:8082"
+                        IMAGE="petclinic:${BUILD_NUMBER}"
+                        REMOTE_IMAGE="${REGISTRY}/petclinic:${BUILD_NUMBER}"
+
+                        trap 'docker logout "$REGISTRY" >/dev/null 2>&1 || true' EXIT
+
+                        printf '%s' "$NEXUS_PASSWORD" | docker login "$REGISTRY" \
+                            --username "$NEXUS_USER" \
+                            --password-stdin
+
+                        docker tag "$IMAGE" "$REMOTE_IMAGE"
+                        docker push "$REMOTE_IMAGE"
+                    '''
+                }
+            }
+        }
+
+        stage('Update GitOps Manifest') {
+            steps {
+                sshagent(credentials: ['github-gitops-deploy-key']) {
+                    sh '''
+                        set -eu
+                        set +x
+
+                        mkdir -p "$HOME/.ssh"
+                        chmod 700 "$HOME/.ssh"
+                        touch "$HOME/.ssh/known_hosts"
+                        ssh-keyscan -H github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+                        chmod 600 "$HOME/.ssh/known_hosts"
+
+                        rm -rf gitops-repo
+
+                        git clone --branch main \
+                            git@github.com:hajar-bettiche-07/Devops-software-factory.git \
+                            gitops-repo
+
+                        cd gitops-repo
+
+                        MANIFEST="gitops/kubeadm/petclinic/petclinic.yaml"
+
+                        test "$(grep -Fc 'image: 192.168.60.12:8082/petclinic:' "$MANIFEST")" -eq 1
+
+                        sed -i "s#petclinic:[0-9][0-9]*#petclinic:${BUILD_NUMBER}#" "$MANIFEST"
+
+                        git diff --check
+
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@users.noreply.github.com"
+
+                        git add "$MANIFEST"
+
+                        git commit -m "chore(petclinic): update image to ${BUILD_NUMBER} [jenkins]"
+
+                        git push origin HEAD:main
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit(
+                allowEmptyResults: true,
+                testResults: 'spring-petclinic/target/surefire-reports/*.xml'
+            )
+
+            archiveArtifacts(
+                allowEmptyArchive: true,
+                artifacts: 'spring-petclinic/target/*.jar',
+                fingerprint: true
+            )
+        }
+    }
+}
