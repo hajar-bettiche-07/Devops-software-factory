@@ -1,0 +1,25 @@
+---
+- name: Installer les prerequis
+  ansible.builtin.apt:
+    name:
+      - python3-debian
+      - xorriso
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Depot HashiCorp (Packer)
+  ansible.builtin.deb822_repository:
+    name: hashicorp
+    types: deb
+    uris: https://apt.releases.hashicorp.com
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: https://apt.releases.hashicorp.com/gpg
+    state: present
+
+- name: Installer Packer
+  ansible.builtin.apt:
+    name: packer
+    state: present
+    update_cache: true

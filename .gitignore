@@ -1,6 +1,4 @@
-cd ~/Devops-software-factory
-cat > .gitignore << 'EOF'
-# ===== Ansible / Molecule / Python =====
+﻿# ===== Ansible / Molecule / Python =====
 *.retry
 .vault_pass
 vault_password*
@@ -9,7 +7,7 @@ vault_password*
 __pycache__/
 .venv/
 
-# ===== Terraform (tous les dossiers) =====
+# ===== Terraform =====
 **/.terraform/
 **/*.tfstate
 **/*.tfstate.*
@@ -23,7 +21,10 @@ __pycache__/
 **/*_override.tf
 **/*_override.tf.json
 
-# ===== Secrets (ne JAMAIS publier) =====
+# ===== Packer =====
+packer/*.log
+
+# ===== Secrets =====
 secrets/
 .env
 .env.*
@@ -34,7 +35,6 @@ secrets/
 *.iso
 *.vdi
 *.ova
-EOF
 
-# Journaux d'execution JMeter
+# ===== JMeter =====
 jmeter.log
