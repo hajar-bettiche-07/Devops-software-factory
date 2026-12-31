@@ -22,7 +22,7 @@ spec:
       containers:
         - name: petclinic
           # Tag mis a jour par Jenkins a chaque build
-          image: 192.168.60.12:8082/petclinic:9
+          image: 192.168.60.12:8082/petclinic:12
           ports:
             - containerPort: 8080
           resources:
