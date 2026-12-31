@@ -220,3 +220,17 @@ Responsable : Gitea, Nexus, Elasticsearch, rôles Ansible (services), kubeadm, T
 **Leçons :**
 - Un build SUCCESS ne prouve pas la livraison : vérifier côté destination.
 - Ne jamais faire de capture de la sortie de `ansible-vault view`.
+
+## 2026-12-30/31 — PetClinic en GitOps et blue/green validé
+
+**GitOps PetClinic (PR #29)** : `gitops/kubeadm/petclinic/` contient le namespace, le Deployment (sans Service ni replicas, gérés par Flagger), les sondes Actuator, le Canary blue/green, l'Ingress `petclinic.local` et le secret `nexus-pull` (compte k8s-pull en lecture seule, chiffré avec SOPS/age). Flux a appliqué `main@06014770`, et Flagger est passé à `Initialized`.
+
+**Accès** : `curl -H "Host: petclinic.local" http://192.168.60.22:30080/` → 200 (NodePort Traefik 30080).
+
+**Réseau inter-sites** : le push de Jenkins coupait en EOF sur le relais Tailscale DERP. La carte NAT d'ansible-control est passée en mode pont (Wi-Fi) → connexion Tailscale directe (`via 41.140.155.162:19910`, 37 ms) → push de `petclinic:9`, `:11` et `:12` réussi. Limite : le pont Wi-Fi peut lâcher (box injoignable) ; correctif : `setlinkstate1 off/on` ou retour en NAT.
+
+**Blue/green 1 (PR #30, 4 → 9)** : Progressing 00:07:00 → Promoting 00:10:00 → Finalising → Succeeded 00:11:00. HTTP 200 en continu. Digest en production `fadd56e7…` = celui du build #9.
+
+**Blue/green 2 (commit 0f1dd30, 9 → 12)** : Flux a appliqué `main@0f1dd306` en ~1 min, Progressing 16:52:50 → Succeeded 16:56:50. HTTP 200 en continu. Digest en production `716aba61…`.
+
+**Reste à faire** : le commit automatique par Jenkins (stage Update GitOps Manifest en échec : `sshagent` → `error in libcrypto`, format de la clé privée dans le credential).
