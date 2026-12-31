@@ -64,6 +64,7 @@ pipeline {
                 }
             }
         }
+
         stage('Push Docker Image to Nexus') {
             steps {
                 withCredentials([
@@ -89,6 +90,50 @@ pipeline {
 
                         docker tag "$IMAGE" "$REMOTE_IMAGE"
                         docker push "$REMOTE_IMAGE"
+                    '''
+                }
+            }
+        }
+
+        stage('Update GitOps Manifest') {
+            steps {
+                sshagent(credentials: ['github-gitops-deploy-key']) {
+                    sh '''
+                        set -eu
+                        set +x
+
+                        mkdir -p "$HOME/.ssh"
+                        chmod 700 "$HOME/.ssh"
+                        touch "$HOME/.ssh/known_hosts"
+                        ssh-keyscan -H github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+                        chmod 600 "$HOME/.ssh/known_hosts"
+
+                        rm -rf gitops-repo
+
+                        git clone --branch main \
+                            git@github.com:hajar-bettiche-07/Devops-software-factory.git \
+                            gitops-repo
+
+                        cd gitops-repo
+
+                        MANIFEST="gitops/kubeadm/petclinic/petclinic.yaml"
+
+                        test "$(grep -Ec '^[[:space:]]*image:[[:space:]]*192\.168\.60\.12:8082/petclinic:[0-9]+' "$MANIFEST")" -eq 1
+
+                        sed -i -E \
+                            "s#(image: 192\.168\.60\.12:8082/petclinic:)[0-9]+#\\1${BUILD_NUMBER}#" \
+                            "$MANIFEST"
+
+                        git diff --check
+
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@users.noreply.github.com"
+
+                        git add "$MANIFEST"
+
+                        git commit -m "chore(petclinic): update image to ${BUILD_NUMBER} [jenkins]"
+
+                        git push origin HEAD:main
                     '''
                 }
             }
